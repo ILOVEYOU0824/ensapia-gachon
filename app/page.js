@@ -110,10 +110,14 @@ function rowAction(r, v) {
 
 export default function Dashboard() {
   const [data, setData] = useState(null);
-  const [results, setResults] = useState({});
+  const [live, setResults] = useState({}); // 이 브라우저에서 지금 실행한 결과
+  const [saved, setSaved] = useState({}); // 12/12 LLM 평가 때 저장된 결과
+  const [savedMeta, setSavedMeta] = useState(null);
+  // 지금 실행한 결과가 있으면 그걸, 없으면 저장된 결과를 보여 줘요.
+  const results = useMemo(() => ({ ...saved, ...live }), [saved, live]);
   const [decisions, setDecisions] = useState({});
   const [sel, setSel] = useState(null);
-  const [tab, setTab] = useState('new');
+  const [tab, setTab] = useState('review');
   const [busy, setBusy] = useState({});
   const [errors, setErrors] = useState({});
   const [mode, setMode] = useState('auto');
@@ -123,6 +127,14 @@ export default function Dashboard() {
 
   useEffect(() => {
     fetch('/api/data').then((r) => r.json()).then(setData);
+    fetch('/api/saved')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!j) return;
+        setSaved(j.results || {});
+        setSavedMeta(j.meta || null);
+      })
+      .catch(() => {});
     const r = load(LS_RESULTS);
     const d = load(LS_DECISIONS);
     setResults(r);
@@ -158,19 +170,22 @@ export default function Dashboard() {
   const running = Object.values(busy).filter(Boolean).length;
 
   const avgMs = useMemo(() => {
-    const v = Object.values(results).map((r) => r.elapsed_ms).filter((x) => typeof x === 'number');
+    const v = Object.values(live).map(workMs).filter((x) => typeof x === 'number');
     return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
-  }, [results]);
+  }, [live]);
+  const savedOnly = all.filter((q) => saved[q.inquiry_id] && !live[q.inquiry_id] && !decisions[q.inquiry_id]);
 
   async function run(q) {
     setBusy((b) => ({ ...b, [q.inquiry_id]: true }));
     setErrors((x) => ({ ...x, [q.inquiry_id]: '' }));
     try {
-      const body = q.custom ? { user_id: q.user_id, text: q.text, mode } : { inquiry_id: q.inquiry_id, mode };
+      // 대시보드에서 누르는 실행은 항상 새로 불러요(fresh). 저장된 결과와 섞이지 않게 실행 시각을 남겨요.
+      const body = q.custom ? { user_id: q.user_id, text: q.text, mode, fresh: true } : { inquiry_id: q.inquiry_id, mode, fresh: true };
       const res = await fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || '실행 실패');
       json.inquiry_id = q.inquiry_id;
+      json.ran_at = new Date().toISOString();
       setResults((r) => {
         const n = { ...r, [q.inquiry_id]: json };
         save(LS_RESULTS, n);
@@ -183,8 +198,10 @@ export default function Dashboard() {
     }
   }
 
-  async function runAll() {
-    const queue = all.filter((q) => !results[q.inquiry_id] && !busy[q.inquiry_id]);
+  async function runAll(list) {
+    const msg = `${list.length}건을 지금 실행해요. 무료 등급 한도 때문에 20분 넘게 걸리고, 그동안 한도를 다 쓸 수 있어요. 계속할까요?`;
+    if (!window.confirm(msg)) return;
+    const queue = list.filter((q) => !busy[q.inquiry_id]);
     const worker = async () => {
       while (queue.length) await run(queue.shift());
     };
@@ -294,11 +311,20 @@ export default function Dashboard() {
             />
           )}
 
-          {tab === 'new' && counts.new > 0 && (
+          {((tab === 'new' && counts.new > 0) || (tab === 'review' && savedOnly.length > 0) || running > 0) && (
             <div className="inbox-bulk">
-              <button className="btn primary block" onClick={runAll} disabled={running > 0}>
-                {running > 0 ? `AI가 확인하는 중… (${running}건 진행 중)` : `새 문의 ${counts.new}건 AI로 한 번에 확인`}
+              <button
+                className="btn block"
+                onClick={() => runAll(tab === 'new' ? shown : savedOnly)}
+                disabled={running > 0}
+              >
+                {running > 0
+                  ? `AI가 확인하는 중 (${running}건 진행 중)`
+                  : tab === 'new'
+                    ? `새 문의 ${counts.new}건 AI로 한 번에 확인`
+                    : `저장된 결과 ${savedOnly.length}건 전부 지금 다시 실행`}
               </button>
+              <p className="bulk-note">무료 등급 한도 때문에 전체 실행은 20분 넘게 걸려요. 시연은 문의를 하나씩 눌러 주세요.</p>
             </div>
           )}
 
@@ -324,6 +350,7 @@ export default function Dashboard() {
                       )}
                       {r && !busy[q.inquiry_id] && !dec && rowAction(r, v) && <span className="state muted next-action">{rowAction(r, v)}</span>}
                       {r?.attention?.length > 0 && !dec && nextActionOf(r).kind !== 'operator' && <span className="state warn">상담사 확인 필요</span>}
+                      {r && !busy[q.inquiry_id] && <span className="state muted src">{r.saved ? '저장된 결과' : '방금 실행'}</span>}
                       {dec && <span className="state muted">{dec.status === '반려' ? '반려함' : dec.status === '수정 후 승인' ? '고쳐서 승인함' : '승인함'}</span>}
                     </div>
                   )}
@@ -367,6 +394,7 @@ export default function Dashboard() {
             decision={decisions[selQ.inquiry_id]}
             busy={!!busy[selQ.inquiry_id]}
             onRun={() => run(selQ)}
+            savedMeta={savedMeta}
             onDecide={(status, reply, note) => decide(selQ, status, reply, note)}
             onUndo={() => undo(selQ.inquiry_id)}
             onBack={() => setSel(null)}
@@ -417,7 +445,7 @@ function NewInquiry({ users, onAdd }) {
   );
 }
 
-function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, events, error }) {
+function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, events, error, savedMeta }) {
   const [reply, setReply] = useState(decision?.reply ?? result?.reply_draft ?? '');
   const [rejecting, setRejecting] = useState(false);
   const [rejectNote, setRejectNote] = useState('');
@@ -481,7 +509,7 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, ev
             <b>{q.nickname}</b>
             <span className="meta"><span>{q.user_id}</span><span>{q.inquiry_id}</span><span>{fmtTime(q.created_at)}</span></span>
           </div>
-          {result && !decision && !busy && <button className="btn ghost small" onClick={onRun}>다시 분석</button>}
+          {result && !decision && !busy && <button className="btn small" onClick={onRun}>지금 다시 실행</button>}
         </div>
 
         <div className="thread">
@@ -508,7 +536,7 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, ev
                 <div className="verdict-label">
                   <span className="state"><i className={'dot ' + v.tone} />{result.judgment}</span>
                   <span className="sep">{result.category}</span>
-                  <span className="sep">{byRule ? '규칙 처리기 판단' : 'AI 판단'}</span>
+                  <span className="sep">{sourceLabel(result)}</span>
                 </div>
                 <div className="verdict-title">{v.title}</div>
                 {!decision && <div className="verdict-action"><span>다음 할 일</span>{nextActionOf(result).text}</div>}
@@ -523,7 +551,7 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, ev
               {(result.fallback_reason || result.attention?.length > 0 || result.guard_notes.length > 0) && (
                 <div className="banners">
                   {result.fallback_reason && (
-                    <div className="banner gray"><Icon name="alert" size={16} /><div><b>AI 연결이 안 돼서 규칙 처리기로 판단했어요</b>결과가 덜 정확할 수 있어요. 잠시 뒤 「다시 분석」을 눌러 보세요.</div></div>
+                    <div className="banner gray"><Icon name="alert" size={16} /><div><b>AI 연결이 안 돼서 규칙 처리기로 판단했어요</b>결과가 덜 정확할 수 있어요. 잠시 뒤 「지금 다시 실행」을 눌러 보세요.</div></div>
                   )}
                   {result.attention?.length > 0 && (
                     <div className="banner amber"><Icon name="alert" size={16} /><div><b>상담사 확인이 필요해요</b><ul>{result.attention.map((t, i) => <li key={i}>{t}</li>)}</ul></div></div>
@@ -620,12 +648,15 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, ev
             )}
 
             <details className="side-sec trace-box">
-              <summary className="side-h">처리 과정<span className="side-h-meta">조회 {tools}회 {sec(result.elapsed_ms)}</span></summary>
+              <summary className="side-h">처리 과정<span className="side-h-meta">조회 {tools}회 {sec(workMs(result))}</span></summary>
               <div className="note mono" style={{ marginTop: 4 }}>{result.engine}{result.cached ? ' (같은 문의의 이전 결과)' : ''}</div>
+              {result.saved && <p className="note" style={{ margin: '4px 0 0' }}>저장된 결과라 tool 순서만 있어요. 조회 결과 원문은 지금 다시 실행하면 볼 수 있어요</p>}
               <div className="trace">
                 {result.trace.map((t, i) => (
                   <div key={i} className={'step ' + t.type}>
-                    {t.type === 'tool' ? (
+                    {t.type === 'tool' && t.saved ? (
+                      <code>{t.name}</code>
+                    ) : t.type === 'tool' ? (
                       <details>
                         <summary><code>{t.name}</code> <span className="note">{shortInput(t.input)}</span></summary>
                         <pre>{JSON.stringify(t.output, null, 2)}</pre>
@@ -644,6 +675,23 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, ev
       </aside>
     </>
   );
+}
+
+// 처리에 실제로 걸린 시간(무료 등급 한도 때문에 기다린 시간은 뺌)
+function workMs(r) {
+  if (typeof r?.elapsed_ms !== 'number') return null;
+  return Math.max(0, r.elapsed_ms - (r.usage?.wait_ms || 0));
+}
+
+// 저장된 결과인지, 이 화면에서 방금 실행한 결과인지 구분해서 보여 줘요.
+function sourceLabel(r) {
+  const model = String(r.engine || '').replace(/^gemini:|^claude:/, '');
+  const byRule = String(r.engine || '').startsWith('rule');
+  if (r.saved) {
+    const day = r.saved.run_at ? `${Number(r.saved.run_at.slice(5, 7))}/${Number(r.saved.run_at.slice(8, 10))}` : '';
+    return `저장된 결과 · ${day} 평가 · ${model}`;
+  }
+  return `방금 실행 · ${sec(workMs(r))} · ${byRule ? '규칙 처리기' : model}`;
 }
 
 function shortInput(input = {}) {

@@ -76,6 +76,7 @@ textarea, input, select { font: inherit; color: var(--ink); }
 .tabs button.on { color: var(--ink); font-weight: 500; border-bottom-color: var(--ink); }
 .tabs .count { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
 .inbox-bulk { padding: 12px 20px; border-bottom: 1px solid var(--line); }
+.bulk-note { margin: 8px 0 0; font-size: 12px; line-height: 16px; color: var(--muted); }
 .list { overflow: auto; flex: 1; min-height: 120px; padding: 4px 8px; }
 .row { display: block; width: 100%; text-align: left; border: 0; border-radius: var(--r-ctl); background: transparent; padding: 12px; margin: 2px 0; transition: background-color .15s var(--ease); }
 .row:hover { background: var(--raised); }

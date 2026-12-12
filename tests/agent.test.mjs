@@ -189,3 +189,18 @@ test('기본 세트: 결제·계정 문의에 재지급 요청서가 하나도 �
     assert.equal(r.payout_requests.length, 0, x.inquiry_id);
   }
 });
+
+test('저장된 결과 되살리기: 53건 모두 평가 때와 같은 판단·요청서·이관 개수, 결제·계정 문의 요청서 0건', async () => {
+  const { allSaved, savedRaw } = await import('../lib/saved.js');
+  const all = await allSaved();
+  assert.equal(Object.keys(all).length, savedRaw.rows.length);
+  for (const row of savedRaw.rows) {
+    const r = all[row.inquiry_id];
+    assert.equal(r.judgment, row.got.judgment, row.inquiry_id);
+    assert.equal(r.payout_requests.length, row.payout_requests, row.inquiry_id);
+    assert.equal(r.escalations.length, row.escalations, row.inquiry_id);
+    assert.ok(r.saved && r.trace.every((t) => t.saved), row.inquiry_id);
+    if (['결제', '계정·개인정보'].includes(r.category)) assert.equal(r.payout_requests.length, 0, row.inquiry_id);
+  }
+  assert.equal(all.Q07.reply_draft, '');
+});
