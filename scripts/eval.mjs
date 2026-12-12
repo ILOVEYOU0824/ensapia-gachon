@@ -1,5 +1,5 @@
 // 테스트 문의 평가 (53건)
-// node scripts/eval.mjs [rule|llm] [base|holdout]  → public/eval-<set>-<mode>.json
+// node scripts/eval.mjs [rule|llm] [base|holdout|adversarial]  → public/eval-<set>-<mode>.json
 import { writeFileSync, readFileSync, existsSync, unlinkSync } from 'node:fs';
 import { inquiries as base, publicInquiry } from '../lib/data.js';
 import { holdout } from '../lib/holdout.js';
@@ -18,6 +18,12 @@ import { maskPII } from '../lib/policy.js';
 if (mode === 'llm' && !process.env.ANTHROPIC_API_KEY && !process.env.GEMINI_API_KEY) {
   console.error('LLM 평가를 하려면 .env.local 에 ANTHROPIC_API_KEY 또는 GEMINI_API_KEY 를 넣어 주세요.');
   process.exit(1);
+}
+// 악의적 문의 3건은 기대 결과 모양이 달라서 따로 돌려요.
+if (set === 'adversarial') {
+  const { runAdversarial } = await import('./eval-adversarial.mjs');
+  await runAdversarial(mode);
+  process.exit(0);
 }
 // LLM 하루 한도에 걸리면 규칙 처리기 결과가 섞이지 않게 거기서 멈추고, 다음 실행 때 이어서 돌려요.
 const partialPath = `eval-runs/partial-${set}-${mode}.json`;
