@@ -4,6 +4,19 @@ import { useEffect, useMemo, useState } from 'react';
 import TopBar from './TopBar';
 import Icon from './Icon';
 
+const TOOL_LABEL = {
+  get_user_profile: '유저',
+  find_event: '이벤트',
+  get_event_progress: '진행도',
+  get_payout_log: '지급 로그',
+  get_known_issues: '지연 공지',
+  get_payment_history: '결제 내역',
+  check_policy: '정책 확인',
+  create_payout_request: '요청서 작성',
+  escalate: '이관',
+  submit_result: '결과 제출',
+};
+
 const LS_RESULTS = 'ensapia.results.v1';
 const LS_DECISIONS = 'ensapia.decisions.v1';
 
@@ -197,14 +210,13 @@ export default function Dashboard() {
       <TopBar active="home">
         <span className={'engine' + (isRule ? ' rule' : '')}>
           <i className="dot" />
-          {isRule ? '규칙 처리기 (LLM 키 없음)' : `AI 연결됨 · ${data.engine.model}`}
+          {isRule ? '규칙 처리기 (LLM 키 없음)' : <>AI 연결됨<span>{data.engine.model}</span></>}
         </span>
       </TopBar>
 
       <main className={'app' + (selQ ? ' has-sel' : '')}>
         <aside className="inbox">
           <div className="inbox-head">
-            <Icon name="inbox" size={20} />
             <h2>문의함</h2>
             <button className="btn small" onClick={() => setShowNew((v) => !v)}>{showNew ? '닫기' : '직접 넣기'}</button>
           </div>
@@ -243,20 +255,22 @@ export default function Dashboard() {
               const r = results[q.inquiry_id];
               const v = r && verdictOf(r);
               const dec = decisions[q.inquiry_id];
-              const tone = busy[q.inquiry_id] ? 'blue' : v ? v.tone : 'none';
               return (
-                <button key={q.inquiry_id} className={'row tone-' + tone + (sel === q.inquiry_id ? ' sel' : '')} onClick={() => pick(q.inquiry_id)}>
+                <button key={q.inquiry_id} className={'row' + (sel === q.inquiry_id ? ' sel' : '')} onClick={() => pick(q.inquiry_id)}>
                   <div className="row-top">
                     <b>{q.nickname}</b>
                     <span className="muted">{fmtTime(q.created_at)}</span>
                   </div>
                   <div className="row-text">{q.text}</div>
                   {(busy[q.inquiry_id] || r) && (
-                    <div className="row-tags">
-                      {busy[q.inquiry_id] && <span className="tag blue">AI 확인 중</span>}
-                      {r && <span className={'tag ' + v.tone}>{v.short}</span>}
-                      {r?.attention?.length > 0 && !dec && <span className="tag amber">주의</span>}
-                      {dec && <span className={'tag ' + (dec.status === '반려' ? 'red' : 'gray')}>{dec.status}</span>}
+                    <div className="row-state">
+                      {busy[q.inquiry_id] ? (
+                        <span className="state"><i className="dot live" />AI가 확인하는 중</span>
+                      ) : (
+                        <span className="state"><i className={'dot ' + v.tone} />{v.short}</span>
+                      )}
+                      {r?.attention?.length > 0 && !dec && <span className="state warn">상담사 확인 필요</span>}
+                      {dec && <span className="state muted">{dec.status === '반려' ? '반려함' : dec.status === '수정 후 승인' ? '고쳐서 승인함' : '승인함'}</span>}
                     </div>
                   )}
                 </button>
@@ -266,7 +280,7 @@ export default function Dashboard() {
 
           <div className="inbox-foot">
             <details>
-              <summary>설정 · 건당 AI 처리 시간 {sec(avgMs)}</summary>
+              <summary>설정<span className="foot-meta">건당 처리 {sec(avgMs)}</span></summary>
               <div className="settings">
                 <label>
                   판단 방식
@@ -277,7 +291,7 @@ export default function Dashboard() {
                   </select>
                 </label>
                 <div>
-                  처리 기록은 이 브라우저에만 저장돼요. <button className="btn small" onClick={resetAll}>기록 초기화</button>
+                  처리 기록은 이 브라우저에만 저장돼요 <button className="btn small" onClick={resetAll}>기록 초기화</button>
                 </div>
               </div>
             </details>
@@ -287,9 +301,8 @@ export default function Dashboard() {
         {!selQ ? (
           <section className="conv">
             <div className="empty big">
-              <Icon name="inbox" size={28} />
               <b>문의함에서 문의를 골라 주세요</b>
-              AI가 기록을 확인한 결과와 답변 초안이 여기에 나와요.
+              AI가 조회한 기록과 답변 초안이 여기에 나와요
             </div>
           </section>
         ) : (
@@ -361,6 +374,10 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, ev
   const ev = result && events.find((e) => e.event_id === result.event_id);
   const edited = result && reply !== (result.reply_draft || '');
   const tools = result ? result.trace.filter((t) => t.type === 'tool').length : 0;
+  // AI가 실제로 부른 tool 순서를 상담사 말로 보여 줌 (같은 조회가 이어지면 한 번만)
+  const lookups = result
+    ? result.trace.filter((t) => t.type === 'tool').map((t) => TOOL_LABEL[t.name] || t.name).filter((l, i, a) => l !== a[i - 1])
+    : [];
   const v = result && verdictOf(result);
   const canReply = result?.policy.auto_reply_allowed;
   const byRule = String(result?.engine || '').startsWith('rule');
@@ -376,11 +393,11 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, ev
           ? '답변 발송 승인'
           : '이관 확인';
   const hint = edited
-    ? '답변을 고쳤어요.'
+    ? '답변을 고쳤어요'
     : result?.payout_requests.length
-      ? '승인하면 답변이 나가고 재지급 요청서가 처리돼요.'
+      ? '승인하면 답변이 나가고 재지급 요청서가 넘어가요'
       : canReply
-        ? '필요하면 답변을 고친 뒤 승인하세요.'
+        ? '고칠 곳이 있으면 고친 뒤 승인하세요'
         : '';
 
   const bar = !decision && result && (
@@ -395,10 +412,7 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, ev
         <>
           <button className="btn danger" onClick={() => setRejecting(true)}>반려</button>
           <span className="grow compose-hint">{hint}</span>
-          <button className="btn primary" onClick={() => onDecide(edited ? '수정 후 승인' : '승인', reply)}>
-            {canReply && <Icon name="send" size={16} />}
-            {approveLabel}
-          </button>
+          <button className="btn primary" onClick={() => onDecide(edited ? '수정 후 승인' : '승인', reply)}>{approveLabel}</button>
         </>
       )}
     </div>
@@ -411,18 +425,15 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, ev
           <button className="back" onClick={onBack}>← 문의함</button>
           <div className="who">
             <b>{q.nickname}</b>
-            <span className="muted">{q.user_id} · {q.inquiry_id} · {fmtTime(q.created_at)}</span>
+            <span className="meta"><span>{q.user_id}</span><span>{q.inquiry_id}</span><span>{fmtTime(q.created_at)}</span></span>
           </div>
           {result && !decision && !busy && <button className="btn ghost small" onClick={onRun}>다시 분석</button>}
         </div>
 
         <div className="thread">
           <div className="msg">
-            <span className="avatar">{q.nickname.slice(0, 1)}</span>
-            <div className="msg-body">
-              <div className="msg-meta"><b>{q.nickname}</b><span>고객 · {fmtTime(q.created_at)}</span></div>
-              <div className="bubble">{q.text}</div>
-            </div>
+            <div className="msg-meta">고객 문의<span>{fmtTime(q.created_at)}</span></div>
+            <div className="bubble">{q.text}</div>
           </div>
 
           {error && <div className="banner red"><Icon name="alert" size={16} /><div>{error}</div></div>}
@@ -434,23 +445,24 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, ev
             </div>
           ) : !result ? (
             <div className="card start">
-              <Icon name="lookup" size={24} />
               <p>AI가 유저 정보, 이벤트 조건, 지급 기록, 지연 공지를 확인하고 원인과 답변 초안을 만들어요. 보내기와 재지급은 승인해야만 일어나요.</p>
               <button className="btn primary lg" onClick={onRun}>AI로 확인하기</button>
             </div>
           ) : (
             <div className="card verdict">
               <div className="verdict-head">
-                <span className={'icon-box ' + v.tone}><Icon name={v.icon} size={20} /></span>
-                <div className="verdict-text">
-                  <div className="verdict-label">{byRule ? '규칙 처리기 판단' : 'AI 판단'}</div>
-                  <div className="verdict-title">{v.title}</div>
-                  {v.next && <div className="verdict-next">{v.next}</div>}
-                  <div className="verdict-tags">
-                    <span className={'tag ' + v.tone}>{result.judgment}</span>
-                    <span className="tag gray">{result.category}</span>
-                  </div>
+                <div className="verdict-label">
+                  <span className="state"><i className={'dot ' + v.tone} />{result.judgment}</span>
+                  <span className="sep">{result.category}</span>
+                  <span className="sep">{byRule ? '규칙 처리기 판단' : 'AI 판단'}</span>
                 </div>
+                <div className="verdict-title">{v.title}</div>
+                {v.next && <div className="verdict-next">{v.next.replace(/\.$/, '')}</div>}
+                {lookups.length > 0 && (
+                  <ol className="lookups" aria-label="AI가 조회한 순서">
+                    {lookups.map((l, i) => <li key={i}>{l}</li>)}
+                  </ol>
+                )}
               </div>
 
               {(result.fallback_reason || result.attention?.length > 0 || result.guard_notes.length > 0) && (
@@ -470,7 +482,7 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, ev
               <div className="compose">
                 {canReply ? (
                   <>
-                    <label className="compose-label" htmlFor="reply"><Icon name="send" size={14} />고객에게 보낼 답변 · 고칠 수 있어요</label>
+                    <label className="compose-label" htmlFor="reply">고객에게 보낼 답변 초안</label>
                     <textarea id="reply" value={reply} onChange={(e) => setReply(e.target.value)} disabled={!!decision} />
                   </>
                 ) : (
@@ -483,10 +495,9 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, ev
 
           {decision && (
             <div className={'done' + (decision.status === '반려' ? ' red' : '')}>
-              <Icon name={decision.status === '반려' ? 'alert' : 'check'} size={18} />
               <span className="grow">
-                {decision.status} · {fmtLocal(decision.at)}
-                {decision.payout_requests.length ? ` · 재지급 ${decision.payout_requests.length}건 승인` : ''}
+                {decision.status}<span className="mono done-meta">{fmtLocal(decision.at)}</span>
+                {decision.payout_requests.length ? <span className="done-meta">재지급 {decision.payout_requests.length}건 승인</span> : null}
                 {decision.note ? ` · 사유: ${decision.note}` : ''}
               </span>
               <button className="btn small" onClick={onUndo}>되돌리기</button>
@@ -498,51 +509,54 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, ev
       <aside className="side">
         {!result ? (
           <div className="side-sec">
-            <div className="side-h"><Icon name="lookup" size={16} />확인한 근거</div>
-            <p className="note">AI가 확인하면 근거와 함께 처리될 일이 여기에 나와요.</p>
+            <div className="side-h">확인한 근거</div>
+            <p className="note">AI가 확인하면 근거와 함께 처리될 일이 여기에 나와요</p>
           </div>
         ) : (
           <>
             <div className="side-sec">
-              <div className="side-h"><Icon name="lookup" size={16} />확인한 근거</div>
+              <div className="side-h">확인한 근거</div>
               <ul className="evidence">
-                {result.evidence.map((e, i) => <li key={i}><Icon name="check" size={16} />{e}</li>)}
+                {result.evidence.map((e, i) => <li key={i}>{e}</li>)}
               </ul>
             </div>
 
             {ev && (
               <div className="side-sec">
-                <div className="side-h"><Icon name="gift" size={16} />이벤트</div>
-                <div className="ev-name">{ev.name}</div>
-                <div className="note">보상 {ev.reward} · {ev.condition.text}</div>
+                <div className="side-h">이벤트</div>
+                <dl className="facts">
+                  <dt>이름</dt><dd>{ev.name}</dd>
+                  <dt>보상</dt><dd>{ev.reward}</dd>
+                  <dt>조건</dt><dd>{ev.condition.text}</dd>
+                </dl>
               </div>
             )}
 
             {policyReasons.length > 0 && (
               <div className="side-sec">
-                <div className="side-h"><Icon name="alert" size={16} />정책 규칙(코드){result.policy.handoff_team ? ` · ${ro(result.policy.handoff_team)} 이관` : ''}</div>
+                <div className="side-h">정책 규칙(코드){result.policy.handoff_team ? <span className="side-h-meta">{ro(result.policy.handoff_team)} 이관</span> : null}</div>
                 <ul className="plain">{policyReasons.map((t, i) => <li key={i}>{t}</li>)}</ul>
               </div>
             )}
 
             {(result.payout_requests.length > 0 || result.escalations.length > 0) && (
               <div className="side-sec">
-                <div className="side-h"><Icon name="handoff" size={16} />승인하면 함께 처리돼요</div>
+                <div className="side-h">승인하면 함께 처리돼요</div>
                 {result.payout_requests.map((r) => (
                   <div key={r.request_id} className="task">
                     <div className="task-top">
                       <span className="task-kind">재지급 요청서</span>
-                      <span className={'tag ' + (decision ? (decision.status === '반려' ? 'red' : 'green') : 'blue')}>{decision ? (decision.status === '반려' ? '반려됨' : '승인됨') : '승인 대기'}</span>
+                      <span className="state muted">{decision ? (decision.status === '반려' ? '반려됨' : '승인됨') : '승인 대기'}</span>
                     </div>
                     <div className="task-main">{r.item} → {q.nickname} ({r.user_id})</div>
-                    <div className="note">{r.reason} · {r.request_id}</div>
+                    <div className="task-meta"><span>{r.reason}</span><span className="mono">{r.request_id}</span></div>
                   </div>
                 ))}
                 {result.escalations.map((t) => (
                   <div key={t.ticket_id} className="task">
                     <div className="task-top">
                       <span className="task-kind">이관 티켓</span>
-                      <span className="tag gray">{t.team}</span>
+                      <span className="state muted">{t.team}</span>
                     </div>
                     <div className="task-main">{t.summary}</div>
                   </div>
@@ -551,8 +565,8 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, ev
             )}
 
             <details className="side-sec trace-box">
-              <summary className="side-h"><Icon name="clock" size={16} />처리 과정 보기 · 조회 {tools}회 · {sec(result.elapsed_ms)}</summary>
-              <div className="note" style={{ marginTop: 6 }}>{result.engine}{result.cached ? ' · 같은 문의의 이전 결과' : ''}</div>
+              <summary className="side-h">처리 과정<span className="side-h-meta">조회 {tools}회 {sec(result.elapsed_ms)}</span></summary>
+              <div className="note mono" style={{ marginTop: 4 }}>{result.engine}{result.cached ? ' (같은 문의의 이전 결과)' : ''}</div>
               <div className="trace">
                 {result.trace.map((t, i) => (
                   <div key={i} className={'step ' + t.type}>

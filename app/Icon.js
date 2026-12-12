@@ -38,7 +38,7 @@ export default function Icon({ name, size = 18, className = '' }) {
   return (
     <svg className={'icon ' + className} width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       {paths.map((d, i) => (
-        <path key={i} d={d} stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+        <path key={i} d={d} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       ))}
     </svg>
   );
