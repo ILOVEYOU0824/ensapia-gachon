@@ -1,6 +1,6 @@
 // 테스트 문의 평가 (53건)
 // node scripts/eval.mjs [rule|llm] [base|holdout]  → public/eval-<set>-<mode>.json
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, readFileSync, existsSync, unlinkSync } from 'node:fs';
 import { inquiries as base, publicInquiry } from '../lib/data.js';
 import { holdout } from '../lib/holdout.js';
 import { processInquiry } from '../lib/run.js';
@@ -19,9 +19,18 @@ if (mode === 'llm' && !process.env.ANTHROPIC_API_KEY && !process.env.GEMINI_API_
   console.error('LLM 평가를 하려면 .env.local 에 ANTHROPIC_API_KEY 또는 GEMINI_API_KEY 를 넣어 주세요.');
   process.exit(1);
 }
-const rows = [];
+// LLM 하루 한도에 걸리면 규칙 처리기 결과가 섞이지 않게 거기서 멈추고, 다음 실행 때 이어서 돌려요.
+const partialPath = `eval-runs/partial-${set}-${mode}.json`;
+const rows = existsSync(partialPath) ? JSON.parse(readFileSync(partialPath, 'utf8')) : [];
+if (rows.length) console.log(`이전에 멈춘 곳부터 이어서 해요 (${rows.length}건 완료)`);
 for (const q of inquiries) {
+  if (rows.some((r) => r.inquiry_id === q.inquiry_id)) continue;
   const r = await processInquiry(publicInquiry(q), { mode });
+  if (mode === 'llm' && /PerDay/.test(r.fallback_reason || '')) {
+    writeFileSync(partialPath, JSON.stringify(rows, null, 2));
+    console.error(`LLM 하루 요청 한도에 걸려서 ${q.inquiry_id}에서 멈췄어요. 한도가 풀린 뒤 같은 명령을 다시 실행하면 이어서 해요.`);
+    process.exit(2);
+  }
   const reward = q.expected.category === '보상 누락';
   rows.push({
     inquiry_id: q.inquiry_id,
@@ -69,4 +78,5 @@ const summary = {
   policy_blocked_wrong_payout: rows.filter((r) => ['결제', '계정·개인정보'].includes(r.expected.category) && r.payout_requests > 0).length,
 };
 writeFileSync(`public/eval-${set}-${mode}.json`, JSON.stringify({ summary, rows }, null, 2));
+if (existsSync(partialPath)) unlinkSync(partialPath);
 console.log(summary);
