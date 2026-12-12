@@ -13,7 +13,7 @@ ENSAPIA AI 해커톤(가천대) 과제 02 「AI 에이전트로 서비스 운영
   - 이용 제한 계정 → 요청서 금지, 운영자 직접 확인
   - 재지급 요청서는 판단이 "실제 누락"일 때만 남는다
 - 판단 값은 7개로 고정: 조건 미충족 / 지급 완료(미수령) / 지급 완료(수령됨) / 지급 완료(기한 만료) / 지급 지연 / 실제 누락 / 확인 필요 (보상 누락이 아니면 "이관")
-- API 키는 코드·커밋·README·로그 어디에도 쓰지 않는다. `.env.local`(로컬)과 Vercel 환경 변수에만 둔다.
+- API 키는 코드·커밋·README·로그 어디에도 쓰지 않는다. `.env.local`(로컬)과 Cloudflare Worker의 Secret에만 둔다.
 - 데이터는 전부 가상 데이터. 실제 서비스·실제 유저 정보를 넣지 않는다.
 - 평가 숫자는 실제로 돌린 결과만 쓴다. 기본 세트는 규칙과 같이 만들어져서 과대평가된다는 점을 숨기지 않는다.
 
@@ -25,3 +25,8 @@ ENSAPIA AI 해커톤(가천대) 과제 02 「AI 에이전트로 서비스 운영
 ## 명령어
 - `npm run dev` / `npm run build` / `npm test`
 - `npm run eval -- rule base`, `npm run eval -- rule holdout`, `npm run eval -- llm holdout`, `npm run eval -- llm base` → `public/eval-<세트>-<모드>.json`
+
+## 배포 (Cloudflare Workers, @opennextjs/cloudflare)
+- 주소: https://ensapia-gachon.bgogi08.workers.dev · 설정은 `wrangler.jsonc`(모델 이름 vars), 키는 대시보드 Secret `GEMINI_API_KEY`
+- OneDrive 한글 경로에서는 OpenNext 빌드가 Node 크래시(0xC0000409)로 죽는다. OneDrive 밖으로 복사(.env.local 제외)해서 `npx opennextjs-cloudflare build && npx opennextjs-cloudflare deploy`
+- Gemini 무료 등급은 모델별 분당 15회·하루 500회. 평가 스크립트는 GEMINI_RPM=14로 속도를 맞추고 429면 retryDelay만큼 기다린다.
