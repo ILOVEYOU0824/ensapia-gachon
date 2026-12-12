@@ -9,6 +9,9 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "ensapia-gachon" }],
   "observability": { "enabled": true },
+  // Gemini API는 일부 지역에서 호출을 막아요("User location is not supported"). 가까운 데이터센터(SIN 등)에서 실행되면
+  // 막힐 때가 있어서, Worker를 미국 Google Cloud 리전 근처에서 실행하도록 고정해요.
+  "placement": { "region": "gcp:us-east4" },
   // 키가 아닌 값(모델 이름)은 여기 둬요. 대시보드에서 바꿔도 돼요.
   "vars": { "GEMINI_MODEL": "gemini-3.5-flash-lite" }
 }
