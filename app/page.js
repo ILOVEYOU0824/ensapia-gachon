@@ -55,13 +55,13 @@ const sec = (ms) => (ms == null ? '-' : ms >= 1000 ? `${(ms / 1000).toFixed(1)}�
 function verdictOf(r) {
   switch (r.judgment) {
     case '실제 누락':
-      return { tone: 'red', icon: 'alert', short: '실제 누락', title: '보상이 실제로 빠졌어요', next: r.payout_requests.length ? '재지급 요청서와 답변을 확인하고 승인해 주세요.' : '정책상 재지급 요청서는 만들지 않았어요. 아래 안내를 확인해 주세요.' };
+      return { tone: 'red', icon: 'alert', short: '실제 누락', title: '보상이 실제로 빠졌어요', next: '' };
     case '지급 완료(미수령)':
       return { tone: 'green', icon: 'inbox', short: '우편함에 있음', title: '보상은 이미 우편함에 있어요', next: '우편함에서 받는 방법을 안내하면 돼요.' };
     case '지급 완료(수령됨)':
       return { tone: 'green', icon: 'check', short: '이미 받음', title: '유저가 이미 보상을 받았어요', next: '가방(보관함)을 확인하도록 안내하면 돼요.' };
     case '지급 완료(기한 만료)':
-      return { tone: 'amber', icon: 'clock', short: '수령 기한 지남', title: '우편함 수령 기한이 지났어요', next: '재지급 여부는 담당 운영자가 판단해요. 이관을 확인해 주세요.' };
+      return { tone: 'amber', icon: 'clock', short: '수령 기한 지남', title: '우편함 수령 기한이 지났어요', next: '' };
     case '지급 지연':
       return { tone: 'amber', icon: 'clock', short: '지급 지연', title: '서버 문제로 지급이 늦어지고 있어요', next: '지연 공지와 예상 시점을 안내하면 돼요.' };
     case '조건 미충족':
@@ -69,10 +69,43 @@ function verdictOf(r) {
     case '확인 필요':
       return { tone: 'amber', icon: 'lookup', short: '확인 필요', title: '어떤 보상인지 더 확인이 필요해요', next: '유저에게 어떤 이벤트 보상인지 되물어 보세요.' };
     case '이관':
-      return { tone: 'gray', icon: 'handoff', short: `${r.policy?.handoff_team || r.category} 이관`, title: `${r.category} 문의예요`, next: `${ro(r.policy?.handoff_team || '담당 부서')} 넘겨요. 이관만 확인하면 돼요.` };
+      return { tone: 'gray', icon: 'handoff', short: `${r.policy?.handoff_team || r.category} 이관`, title: `${r.category} 문의예요`, next: '' };
     default:
       return { tone: 'gray', icon: 'lookup', short: r.judgment, title: r.judgment, next: '' };
   }
+}
+
+// 판단 결과로 '다음에 할 일'과 운영자 확인으로 간 이유를 짧게 만듦. 결과에 이미 있는 값만 씀(판단을 새로 하지 않음).
+// kind는 문의함 위 요약 숫자에 씀: payout(요청서 승인 대기) / reply(안내 승인 대기) / operator(운영자 확인) / handoff(이관)
+const GUIDE = ['지급 완료(미수령)', '지급 완료(수령됨)', '지급 지연', '조건 미충족'];
+function shortReason(r) {
+  // 계정 상태 같은 정책 사유는 문의 분류 정책(policy.reasons)이나 근거(evidence)에 들어 있어요.
+  const reasons = [...(r.policy?.reasons || []), ...(r.evidence || [])];
+  for (const t of reasons) {
+    const m = t.match(/계정 상태가 '([^']+)'/);
+    if (m) return `${m[1]} 계정`;
+  }
+  const first = r.policy?.reasons?.[0] || '';
+  return first ? first.split(/[.,]/)[0] : '재지급 요청서 없음';
+}
+function nextActionOf(r) {
+  const j = r.judgment;
+  if (r.payout_requests?.length) return { kind: 'payout', text: '재지급 요청서 · 승인 대기' };
+  if (j === '이관') {
+    const team = r.policy?.handoff_team || r.escalations?.[0]?.team || r.category;
+    return { kind: 'handoff', text: `${team} 이관` + (r.policy?.auto_reply_allowed === false ? ' · 자동 답변 없음' : '') };
+  }
+  if (GUIDE.includes(j)) return { kind: 'reply', text: '안내 답변 · 승인 대기' };
+  if (j === '지급 완료(기한 만료)') return { kind: 'operator', text: '운영자 확인 · 기한 만료 재지급 판단' };
+  if (j === '확인 필요') return { kind: 'operator', text: '운영자 확인 · 어떤 보상인지 불분명' };
+  if (j === '실제 누락') return { kind: 'operator', text: '운영자 확인 · ' + shortReason(r) };
+  return { kind: 'operator', text: '운영자 확인' };
+}
+
+// 목록 줄에서는 점 옆 짧은 표시(v.short)와 겹치는 앞부분을 빼요. 예: '결제 담당 이관' + '결제 담당 이관' → 한 번만
+function rowAction(r, v) {
+  const t = nextActionOf(r).text;
+  return t.startsWith(v.short) ? t.slice(v.short.length).replace(/^ · /, '') : t;
 }
 
 export default function Dashboard() {
@@ -111,6 +144,17 @@ export default function Dashboard() {
     return c;
   }, [all, results, decisions]);
   const shown = all.filter((q) => statusOf(q.inquiry_id, results, decisions) === tab);
+  const todo = useMemo(() => {
+    const c = { payout: 0, reply: 0, operator: 0, handoff: 0 };
+    let n = 0;
+    all.forEach((q) => {
+      const r = results[q.inquiry_id];
+      if (!r || decisions[q.inquiry_id]) return;
+      c[nextActionOf(r).kind]++;
+      n++;
+    });
+    return n ? c : null;
+  }, [all, results, decisions]);
   const running = Object.values(busy).filter(Boolean).length;
 
   const avgMs = useMemo(() => {
@@ -228,6 +272,15 @@ export default function Dashboard() {
             ))}
           </div>
 
+          {todo && (
+            <dl className="todo" aria-label="처리 전 문의의 다음 할 일">
+              <div><dt>요청서 승인 대기</dt><dd>{todo.payout}</dd></div>
+              <div><dt>안내 승인 대기</dt><dd>{todo.reply}</dd></div>
+              <div><dt>운영자 확인</dt><dd>{todo.operator}</dd></div>
+              <div><dt>이관</dt><dd>{todo.handoff}</dd></div>
+            </dl>
+          )}
+
           {showNew && (
             <NewInquiry
               users={data.users}
@@ -269,7 +322,8 @@ export default function Dashboard() {
                       ) : (
                         <span className="state"><i className={'dot ' + v.tone} />{v.short}</span>
                       )}
-                      {r?.attention?.length > 0 && !dec && <span className="state warn">상담사 확인 필요</span>}
+                      {r && !busy[q.inquiry_id] && !dec && rowAction(r, v) && <span className="state muted next-action">{rowAction(r, v)}</span>}
+                      {r?.attention?.length > 0 && !dec && nextActionOf(r).kind !== 'operator' && <span className="state warn">상담사 확인 필요</span>}
                       {dec && <span className="state muted">{dec.status === '반려' ? '반려함' : dec.status === '수정 후 승인' ? '고쳐서 승인함' : '승인함'}</span>}
                     </div>
                   )}
@@ -457,6 +511,7 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, onBack, ev
                   <span className="sep">{byRule ? '규칙 처리기 판단' : 'AI 판단'}</span>
                 </div>
                 <div className="verdict-title">{v.title}</div>
+                {!decision && <div className="verdict-action"><span>다음 할 일</span>{nextActionOf(result).text}</div>}
                 {v.next && <div className="verdict-next">{v.next.replace(/\.$/, '')}</div>}
                 {lookups.length > 0 && (
                   <ol className="lookups" aria-label="AI가 조회한 순서">
