@@ -30,6 +30,7 @@ textarea, input, select { font: inherit; }
 
 .layout { display: grid; grid-template-columns: 360px 1fr; gap: 12px; padding: 0 16px 16px; }
 @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
 
 .panel { background: #fff; border: 1px solid #e3e5e8; border-radius: 6px; }
 .panel-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #eee; flex-wrap: wrap; }
@@ -43,7 +44,7 @@ textarea, input, select { font: inherit; }
 .item { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
 .item:hover { background: #fafafa; }
 .item.sel { background: #eff6ff; }
-.item .row1 { display: flex; gap: 6px; align-items: center; font-size: 12px; color: #666; }
+.item .row1 { display: flex; gap: 6px; align-items: center; font-size: 12px; color: #666; flex-wrap: wrap; }
 .item .text { margin-top: 4px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .badge { display: inline-block; font-size: 11px; padding: 2px 6px; border-radius: 3px; background: #f1f1f1; color: #444; white-space: nowrap; }

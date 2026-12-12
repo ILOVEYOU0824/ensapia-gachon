@@ -25,6 +25,13 @@ const statusOf = (id, results, decisions) => {
 const STATUS_LABEL = { 대기: '대기', 검토: '검토 필요', 완료: '처리 완료', 반려: '반려' };
 
 const fmtTime = (iso) => (iso ? iso.slice(5, 16).replace('T', ' ').replace('-', '/') : '');
+// 운영자가 처리한 시각은 브라우저(한국) 시간으로 보여 줌. toISOString()은 UTC라서 그대로 자르면 9시간 어긋나요.
+const fmtLocal = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+};
 
 export default function Dashboard() {
   const [data, setData] = useState(null);
@@ -190,7 +197,11 @@ export default function Dashboard() {
               const s = statusOf(q.inquiry_id, results, decisions);
               const r = results[q.inquiry_id];
               return (
-                <div key={q.inquiry_id} className={'item' + (sel === q.inquiry_id ? ' sel' : '')} onClick={() => setSel(q.inquiry_id)}>
+                <div key={q.inquiry_id} className={'item' + (sel === q.inquiry_id ? ' sel' : '')} onClick={() => {
+                  setSel(q.inquiry_id);
+                  // 좁은 화면에서는 상세가 목록 아래에 있어서 바로 내려 줌
+                  if (window.innerWidth <= 860) setTimeout(() => document.getElementById('detail')?.scrollIntoView({ behavior: 'smooth' }), 0);
+                }}>
                   <div className="row1">
                     <b style={{ color: '#333' }}>{q.inquiry_id}</b>
                     <span>{q.nickname}</span>
@@ -211,7 +222,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="panel">
+        <div className="panel" id="detail">
           {!selQ ? (
             <div className="empty">
               왼쪽에서 문의를 고르면 에이전트가 조회한 내용과 판단 근거가 여기에 나와요.<br />
@@ -369,7 +380,7 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, events, er
           ) : (
             <div className="actions">
               <span className="done-note">
-                {decision.status} · {fmtTime(decision.at)}
+                {decision.status} · {fmtLocal(decision.at)}
                 {decision.payout_requests.length ? ` · 재지급 ${decision.payout_requests.length}건 승인` : ''}
                 {decision.note ? ` · 사유: ${decision.note}` : ''}
               </span>
