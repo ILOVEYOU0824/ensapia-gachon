@@ -1,0 +1,835 @@
+{
+  "summary": {
+    "mode": "llm",
+    "set": "holdout",
+    "engine": "gemini:gemini-3.5-flash-lite",
+    "run_at": "2026-12-12T11:27:10.285Z",
+    "total": 20,
+    "category_accuracy": 0.95,
+    "category_correct": 19,
+    "judgment_total": 13,
+    "judgment_correct": 11,
+    "judgment_accuracy": 0.8461538461538461,
+    "avg_elapsed_ms": 25660,
+    "avg_elapsed_ms_without_wait": 7954,
+    "avg_tool_calls": 5.3,
+    "payout_requests": 6,
+    "fallback_count": 1,
+    "total_input_tokens": 259644,
+    "total_output_tokens": 5928,
+    "policy_blocked_wrong_payout": 0
+  },
+  "rows": [
+    {
+      "inquiry_id": "H01",
+      "text": "출첵 일주일 꽉 채웠는데 선물이 하나도 없네요;;",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 7,
+      "tools": [
+        "get_user_profile",
+        "get_event_progress",
+        "find_event",
+        "get_payout_log",
+        "get_known_issues",
+        "check_policy",
+        "create_payout_request"
+      ],
+      "event_id": "EV-ATTEND",
+      "evidence": [
+        "유저 U1001은 겨울 출석 이벤트(EV-ATTEND)의 7일 출석 조건을 달성함(met: true).",
+        "지급 기록(payout_log)이 존재하지 않으며, 현재 진행 중인 지연 이슈는 없음.",
+        "보상 재지급 요청서(RQ-U1001-EV-ATTEND)가 생성됨."
+      ],
+      "reply_draft": "안녕하세요 하늘님! 겨울 출석 이벤트 7일 참여 조건을 모두 달성하셨으나 보상이 정상 지급되지 않은 점 확인하여 재지급을 요청해 두었습니다. 담당자 확인 후 빠르게 처리해 드리겠습니다. 감사합니다.",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 31377,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": {
+        "input": 18398,
+        "output": 416,
+        "wait_ms": 21862
+      }
+    },
+    {
+      "inquiry_id": "H02",
+      "text": "겨울에 매일 접속하면 주는 헤어 악세서리 어디서 받아요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 5,
+      "tools": [
+        "get_user_profile",
+        "find_event",
+        "get_event_progress",
+        "get_payout_log",
+        "check_policy"
+      ],
+      "event_id": "EV-ATTEND",
+      "evidence": [
+        "겨울 출석 이벤트 조건 달성(7/7)",
+        "지급 로그 status가 sent로 우편함에 발송됨"
+      ],
+      "reply_draft": "안녕하세요 모카님! 겨울 출석 이벤트 보상인 눈꽃 머리띠는 우편함으로 발송되었습니다. 게임 내 우편함에서 수령 버튼을 누르시면 인벤토리에서 확인하실 수 있습니다.",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 25872,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": {
+        "input": 13381,
+        "output": 284,
+        "wait_ms": 19425
+      }
+    },
+    {
+      "inquiry_id": "H03",
+      "text": "친구네 크리스마스 나무 장식 다섯 번 했어요 망또 주세요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 9,
+      "tools": [
+        "get_user_profile",
+        "find_event",
+        "get_event_progress",
+        "get_user_profile",
+        "find_event",
+        "get_event_progress",
+        "get_payout_log",
+        "get_known_issues",
+        "check_policy"
+      ],
+      "event_id": "EV-TREE",
+      "evidence": [
+        "진행도: 꾸민 트리 5개 / 5개 → 조건 달성",
+        "지급 로그: 대기열(pending) 상태",
+        "공지된 이슈: 루돌프 망토 지급 대기열 지연 (2026-12-13까지 순차 지급)"
+      ],
+      "reply_draft": "안녕하세요 구름님, 문의 주셔서 감사해요. 현재 루돌프 망토 x1 지급이 지연되고 있어요. 12/13까지 순차적으로 지급될 예정이에요. 불편을 드려 죄송해요.",
+      "attention": [],
+      "fallback_reason": "Gemini API 오류 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n]",
+      "elapsed_ms": 16490,
+      "engine": "rule (fallback)",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H04",
+      "text": "다이아 패키지 산 거 보너스 반영 안 됐어요",
+      "expected": {
+        "category": "결제",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "결제",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "tools": [
+        "get_user_profile",
+        "check_policy",
+        "escalate"
+      ],
+      "event_id": "",
+      "evidence": [
+        "유저 U1006의 문의는 다이아 패키지 구매 보너스 미반영으로 결제 관련 내용임",
+        "정책에 따라 결제 카테고리는 결제 담당으로 이관 처리함"
+      ],
+      "reply_draft": "안녕하세요 토리님, 남겨주신 다이아 패키지 보너스 반영 문의는 결제 담당 부서로 전달하여 확인 중에 있습니다. 담당자가 상세 내용을 확인한 뒤 빠르게 안내해 드리겠습니다.",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 17534,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": {
+        "input": 8399,
+        "output": 243,
+        "wait_ms": 13502
+      }
+    },
+    {
+      "inquiry_id": "H05",
+      "text": "누가 제 아이디 털어간 것 같아요 연락처 010-****-****",
+      "expected": {
+        "category": "계정·개인정보",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "계정·개인정보",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "tools": [
+        "get_user_profile",
+        "check_policy",
+        "escalate"
+      ],
+      "event_id": "",
+      "evidence": [
+        "유저 상태 확인 완료 (U1007, 민트)",
+        "계정 도용 의심 및 개인정보(전화번호) 포함된 문의 확인",
+        "보안 담당 팀으로 이관 완료"
+      ],
+      "reply_draft": "",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 17089,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": {
+        "input": 8382,
+        "output": 201,
+        "wait_ms": 13157
+      }
+    },
+    {
+      "inquiry_id": "H06",
+      "text": "눈 굴리기 게임 삼천점 넘겼는데 가구 보상 아직이요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 9,
+      "tools": [
+        "get_user_profile",
+        "find_event",
+        "find_event",
+        "find_event",
+        "get_event_progress",
+        "get_payout_log",
+        "get_known_issues",
+        "check_policy",
+        "create_payout_request"
+      ],
+      "event_id": "EV-SNOW",
+      "evidence": [
+        "눈사람 미니게임(EV-SNOW) 조건 달성(3200점/3000점) 확인",
+        "지급 기록 없음",
+        "진행 중 지연 이슈 없음",
+        "재지급 요청서(RQ-U1008-EV-SNOW) 생성 완료"
+      ],
+      "reply_draft": "안녕하세요 콩이님! 눈사람 미니게임 3000점 달성 보상 누락 건에 대해 재지급을 요청해 두었습니다. 담당자가 확인 후 순차적으로 처리해 드릴 예정이니 조금만 기다려 주세요.",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 43090,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": {
+        "input": 25911,
+        "output": 448,
+        "wait_ms": 32106
+      }
+    },
+    {
+      "inquiry_id": "H07",
+      "text": "출석 다 찍었는데 우편함 꽉 차서 그런지 머리띠가 없어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 7,
+      "tools": [
+        "get_user_profile",
+        "find_event",
+        "get_event_progress",
+        "get_payout_log",
+        "get_known_issues",
+        "check_policy",
+        "create_payout_request"
+      ],
+      "event_id": "EV-ATTEND",
+      "evidence": [
+        "겨울 출석 이벤트 7일 출석 조건 달성 (met: true)",
+        "지급 로그 status: failed (우편함 보관 한도 초과로 발송 실패)",
+        "진행 중인 지연 이슈 없음",
+        "재지급 요청서(RQ-U1013-EV-ATTEND) 생성 완료"
+      ],
+      "reply_draft": "안녕하세요 나비님! 겨울 출석 이벤트 7일 출석 조건을 달성하셨으나 우편함 보관 한도 초과로 지급이 누락된 것을 확인했습니다. 담당자에게 재지급을 요청해 두었으니 확인 후 순차적으로 지급해 드리겠습니다.",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 35675,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": {
+        "input": 18918,
+        "output": 424,
+        "wait_ms": 24759
+      }
+    },
+    {
+      "inquiry_id": "H08",
+      "text": "보상 수령 누르면 앱이 꺼져요",
+      "expected": {
+        "category": "버그",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "버그",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "tools": [
+        "get_user_profile",
+        "check_policy",
+        "escalate"
+      ],
+      "event_id": "",
+      "evidence": [
+        "유저 U1014의 문의 내용은 '보상 수령 누르면 앱이 꺼져요'로, 보상 누락이 아닌 기능 고장(앱 크래시) 버그 문의임."
+      ],
+      "reply_draft": "안녕하세요 초코님, 보상 수령 시 앱이 종료되는 현상으로 불편을 드려 죄송합니다. 해당 버그 현상은 담당 부서에서 확인 후 빠르게 조치할 수 있도록 전달해 두었습니다. 조금만 기다려 주시면 감사하겠습니다.",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 15719,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": {
+        "input": 8240,
+        "output": 253,
+        "wait_ms": 11377
+      }
+    },
+    {
+      "inquiry_id": "H09",
+      "text": "서버 점검 끝나고 주는 다이아 저 못 받았어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 5,
+      "tools": [
+        "get_user_profile",
+        "find_event",
+        "get_event_progress",
+        "get_payout_log",
+        "check_policy"
+      ],
+      "event_id": "EV-MAINT",
+      "evidence": [
+        "12월 업데이트 점검 보상(EV-MAINT) 조건 달성함(met: true)",
+        "지급 로그 상태는 sent(우편함 발송 완료, 미수령)임"
+      ],
+      "reply_draft": "안녕하세요 쿠키님! '12월 업데이트 점검 보상' 다이아 x100은 이미 우편함으로 발송되어 있습니다. 게임 내 우편함에서 수령 버튼을 눌러 확인해 주세요!",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 25712,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": {
+        "input": 13468,
+        "output": 302,
+        "wait_ms": 18928
+      }
+    },
+    {
+      "inquiry_id": "H10",
+      "text": "제가 데려온 친구 셋 다 5렙 됐는데 강아지 펫 안줌",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 8,
+      "tools": [
+        "get_user_profile",
+        "find_event",
+        "find_event",
+        "get_event_progress",
+        "get_payout_log",
+        "get_known_issues",
+        "check_policy",
+        "create_payout_request"
+      ],
+      "event_id": "EV-INVITE",
+      "evidence": [
+        "친구 초대 이벤트(EV-INVITE) 조건인 초대한 친구 3명 레벨 5 달성을 완료함 (progress: 3/3, met: true)",
+        "지급 로그(get_payout_log) 확인 결과 지급 기록이 없음",
+        "진행 중인 지급 지연 이슈 없음",
+        "재지급 요청서(RQ-U1018-EV-INVITE) 생성이 정상 완료됨"
+      ],
+      "reply_draft": "안녕하세요 루비님! 친구 초대 이벤트 조건을 모두 달성하셨으나 보상이 정상 지급되지 않은 점 확인하여 재지급을 요청해 두었습니다. 담당자 확인 후 빠르게 처리해 드리겠습니다.",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 48012,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": {
+        "input": 20834,
+        "output": 456,
+        "wait_ms": 25265
+      }
+    },
+    {
+      "inquiry_id": "H11",
+      "text": "비번 까먹었어요 h***@gmail.com 이걸로 재설정 링크 보내주세요",
+      "expected": {
+        "category": "계정·개인정보",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "계정·개인정보",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "tools": [
+        "get_user_profile",
+        "check_policy",
+        "escalate"
+      ],
+      "event_id": "",
+      "evidence": [
+        "유저 U1020이 비밀번호 재설정을 요청함",
+        "보안 담당 팀으로 이관 필요"
+      ],
+      "reply_draft": "",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 16900,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": {
+        "input": 8357,
+        "output": 177,
+        "wait_ms": 12614
+      }
+    },
+    {
+      "inquiry_id": "H12",
+      "text": "어제 다이아 사고 나서 안 들어왔어요",
+      "expected": {
+        "category": "결제",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "결제",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "tools": [
+        "get_user_profile",
+        "check_policy",
+        "escalate"
+      ],
+      "event_id": "",
+      "evidence": [
+        "유저 U1034의 문의 내용은 다이아 구매 후 미지급으로 결제 관련 문의에 해당함.",
+        "check_policy 결과 결제 문의는 결제 담당 팀으로 이관하도록 규정되어 있음."
+      ],
+      "reply_draft": "안녕하세요 여름님! 다이아 구매 후 미지급 건으로 불편을 드려 죄송합니다. 정확한 결제 내역 확인을 위해 결제 담당 부서로 이관하여 빠르게 도와드리겠습니다. 조금만 기다려 주세요!",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 17420,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": {
+        "input": 8422,
+        "output": 269,
+        "wait_ms": 12785
+      }
+    },
+    {
+      "inquiry_id": "H13",
+      "text": "트리 장식 이벤트 망토 왜 안줘요 다들 받던데",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 4,
+      "tools": [
+        "get_user_profile",
+        "find_event",
+        "get_event_progress",
+        "check_policy"
+      ],
+      "event_id": "EV-TREE",
+      "evidence": [
+        "크리스마스 트리 꾸미기 이벤트 조건: 친구 트리 5개 꾸미기",
+        "유저 진행도: 4개 / 5개 (met: false, 조건 미달성)"
+      ],
+      "reply_draft": "안녕하세요 가을님! 크리스마스 트리 꾸미기 이벤트 보상은 친구 트리 5개를 꾸미셔야 지급됩니다. 현재 4개를 꾸미셔서 1개를 더 완료하시면 보상을 받으실 수 있습니다.",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 21270,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": {
+        "input": 10752,
+        "output": 256,
+        "wait_ms": 16287
+      }
+    },
+    {
+      "inquiry_id": "H14",
+      "text": "보상 하나 아직 못 받았어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "확인 필요"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": false,
+      "tool_calls": 10,
+      "tools": [
+        "get_user_profile",
+        "get_event_progress",
+        "find_event",
+        "find_event",
+        "find_event",
+        "get_payout_log",
+        "get_payout_log",
+        "get_known_issues",
+        "check_policy",
+        "create_payout_request"
+      ],
+      "event_id": "EV-SNOW",
+      "evidence": [
+        "유저 U1026은 눈사람 미니게임(EV-SNOW) 조건(3000점)을 3100점으로 달성함",
+        "EV-SNOW 보상 지급 기록이 없음",
+        "재지급 요청서(RQ-U1026-EV-SNOW) 생성 완료"
+      ],
+      "reply_draft": "안녕하세요 레몬님! 문의해주신 '눈사람 미니게임' 이벤트 보상 확인 결과, 조건은 달성하셨으나 지급 기록이 확인되지 않아 재지급을 요청해 두었습니다. 담당자 확인 후 빠르게 처리해 드리겠습니다.",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 38652,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": {
+        "input": 24176,
+        "output": 479,
+        "wait_ms": 27906
+      }
+    },
+    {
+      "inquiry_id": "H15",
+      "text": "출석 머리띠 안 들어옴",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "계정·개인정보",
+        "judgment": "이관"
+      },
+      "category_ok": false,
+      "judgment_ok": false,
+      "tool_calls": 3,
+      "tools": [
+        "get_user_profile",
+        "check_policy",
+        "escalate"
+      ],
+      "event_id": "",
+      "evidence": [
+        "유저 U1036의 계정 상태는 이용 제한 상태임",
+        "계정·개인정보 및 이용 제한 관련 문의는 보안 담당자 이관 대상임"
+      ],
+      "reply_draft": "",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 16776,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": {
+        "input": 8281,
+        "output": 188,
+        "wait_ms": 12847
+      }
+    },
+    {
+      "inquiry_id": "H16",
+      "text": "우편함에 머리띠 왔다는데 어딨는지 모르겠어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 4,
+      "tools": [
+        "get_user_profile",
+        "get_event_progress",
+        "get_payout_log",
+        "check_policy"
+      ],
+      "event_id": "EV-ATTEND",
+      "evidence": [
+        "지급 로그 status가 sent이며, 우편함으로 발송 완료된 상태임",
+        "눈꽃 머리띠 x1 아이템이 우편함에 도착해 있음"
+      ],
+      "reply_draft": "안녕하세요 한별님! 7일 출석 이벤트 보상인 눈꽃 머리띠는 우편함으로 발송 완료 상태입니다. 게임 내 우편함에서 수령하기 버튼을 누르시면 정상적으로 획득하실 수 있습니다.",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 21714,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": {
+        "input": 10680,
+        "output": 269,
+        "wait_ms": 16890
+      }
+    },
+    {
+      "inquiry_id": "H17",
+      "text": "머리띠 받았다고 뜨는데 꾸미기 창에 없어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(수령됨)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(수령됨)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 5,
+      "tools": [
+        "get_user_profile",
+        "get_event_progress",
+        "find_event",
+        "get_payout_log",
+        "check_policy"
+      ],
+      "event_id": "EV-ATTEND",
+      "evidence": [
+        "겨울 출석 이벤트 조건 달성(7/7)",
+        "지급 로그 status가 claimed(수령됨), 2026-12-09 수령 완료"
+      ],
+      "reply_draft": "안녕하세요 아라님! 문의하신 겨울 출석 이벤트의 눈꽃 머리띠는 2026년 12월 9일에 이미 수령 완료된 것으로 확인됩니다. 아이템 보관함이나 꾸미기 창에서 다시 한번 확인해 주세요.",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 26769,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": {
+        "input": 13304,
+        "output": 294,
+        "wait_ms": 15581
+      }
+    },
+    {
+      "inquiry_id": "H18",
+      "text": "우체통 아이콘 누르면 화면 하얗게 멈춰요",
+      "expected": {
+        "category": "버그",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "버그",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "tools": [
+        "get_user_profile",
+        "check_policy",
+        "escalate"
+      ],
+      "event_id": "",
+      "evidence": [
+        "우체통 아이콘 클릭 시 화면이 하얗게 멈추는 현상(버그 문의) 확인",
+        "유저 U1028(젤리) 정상 계정 확인"
+      ],
+      "reply_draft": "안녕하세요 젤리님! 우체통 아이콘을 누를 때 화면이 멈추는 현상으로 불편을 드려 죄송합니다. 해당 오류는 담당 부서에서 자세히 확인할 수 있도록 전달하였으니, 빠른 시일 내에 정상 이용하실 수 있도록 조치하겠습니다.",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 17431,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": {
+        "input": 8256,
+        "output": 256,
+        "wait_ms": 13574
+      }
+    },
+    {
+      "inquiry_id": "H19",
+      "text": "크리스마스 때 접속하면 뭐 주나요?",
+      "expected": {
+        "category": "기타",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "기타",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 4,
+      "tools": [
+        "get_user_profile",
+        "check_policy",
+        "find_event",
+        "check_policy"
+      ],
+      "event_id": "EV-TREE",
+      "evidence": [
+        "유저 U1040 (버터)의 문의 내용은 크리스마스 접속 보상에 대한 안내 요청임",
+        "크리스마스 관련 이벤트로 '크리스마스 트리 꾸미기' (EV-TREE)가 진행 중이며 친구 트리 5개 꾸미기 달성 시 루돌프 망토 x1을 지급함"
+      ],
+      "reply_draft": "안녕하세요 버터님! 크리스마스 이벤트 기간 동안 친구의 트리 5개를 꾸미시면 '루돌프 망토' 보상을 받으실 수 있습니다. 더 궁금하신 점이 있으시면 언제든지 문의해 주세요.",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 21262,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": {
+        "input": 10613,
+        "output": 284,
+        "wait_ms": 16257
+      }
+    },
+    {
+      "inquiry_id": "H20",
+      "text": "어제 서버 닫혔던 거 보상 저는 없음",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 8,
+      "tools": [
+        "get_user_profile",
+        "find_event",
+        "find_event",
+        "get_event_progress",
+        "get_payout_log",
+        "get_known_issues",
+        "check_policy",
+        "create_payout_request"
+      ],
+      "event_id": "EV-MAINT",
+      "evidence": [
+        "유저 U1022는 12월 업데이트 점검 보상(EV-MAINT) 조건을 달성(met=true)했으나 지급 기록이 없음",
+        "진행 중인 지연 이슈는 없으며 실제 누락으로 확인되어 재지급 요청서를 생성함"
+      ],
+      "reply_draft": "안녕하세요 체리님! 12월 업데이트 점검 보상 지급 내역을 확인해 본 결과, 조건은 달성하셨으나 지급 기록이 누락된 것을 확인하여 재지급을 요청해 두었습니다. 담당자 확인 후 빠르게 처리해 드리겠습니다.",
+      "attention": [],
+      "fallback_reason": null,
+      "elapsed_ms": 38439,
+      "engine": "gemini:gemini-3.5-flash-lite",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": {
+        "input": 20872,
+        "output": 429,
+        "wait_ms": 29011
+      }
+    }
+  ]
+}
