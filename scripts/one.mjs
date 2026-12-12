@@ -5,6 +5,8 @@ import { inquiries, publicInquiry } from '../lib/data.js';
 import { holdout } from '../lib/holdout.js';
 import { processInquiry } from '../lib/run.js';
 loadEnvLocal();
+process.env.GEMINI_RPM ??= '14';
+process.env.LLM_MAX_WAIT_SEC ??= '300';
 for (const id of process.argv.slice(2)) {
   const q = [...inquiries, ...holdout].find((x) => x.inquiry_id === id);
   const r = await processInquiry(publicInquiry(q), { mode: 'llm' });

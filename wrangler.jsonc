@@ -10,5 +10,5 @@
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "ensapia-gachon" }],
   "observability": { "enabled": true },
   // 키가 아닌 값(모델 이름)은 여기 둬요. 대시보드에서 바꿔도 돼요.
-  "vars": { "GEMINI_MODEL": "gemini-2.5-flash" }
+  "vars": { "GEMINI_MODEL": "gemini-3.5-flash-lite" }
 }

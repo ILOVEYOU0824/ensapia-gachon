@@ -7,6 +7,7 @@ import { processInquiry, enforcePolicy } from '../lib/run.js';
 import { judgeFromData } from '../lib/verify.js';
 import { inquiries, users, publicInquiry } from '../lib/data.js';
 import { rateLimit } from '../lib/guardrails.js';
+import { geminiFetch } from '../lib/llmAgent.js';
 
 const uid = (nick) => users.find((u) => u.nickname === nick).user_id;
 const q = (id) => publicInquiry(inquiries.find((x) => x.inquiry_id === id));
@@ -160,6 +161,21 @@ test('Gemini 경로: tool 호출 루프와 submit_result 처리', async () => {
     globalThis.fetch = realFetch;
     delete process.env.GEMINI_API_KEY;
   }
+});
+
+test('Gemini 429: retryDelay만큼 기다렸다 다시 보내고, 대기 한도를 넘으면 그대로 429를 돌려줌', async () => {
+  const limited = () => new Response(JSON.stringify([{ error: { code: 429, details: [{ retryDelay: '0s' }] } }]), { status: 429 });
+  let calls = 0;
+  const trace = [];
+  const ok = await geminiFetch({ apiKey: 'test', body: {}, trace, waitBudget: { ms: 5000 }, fetchImpl: async () => (++calls === 1 ? limited() : new Response('{}', { status: 200 })) });
+  assert.equal(ok.status, 200);
+  assert.equal(calls, 2);
+  assert.equal(trace.filter((t) => t.type === 'note').length, 1);
+
+  calls = 0;
+  const no = await geminiFetch({ apiKey: 'test', body: {}, trace: [], waitBudget: { ms: 0 }, fetchImpl: async () => (++calls, limited()) });
+  assert.equal(no.status, 429);
+  assert.equal(calls, 1);
 });
 
 test('요청 횟수 제한', () => {
