@@ -22,7 +22,8 @@ function summarize(rows) {
     category_correct: rows.filter((r) => r.got.category === r.expected.category).length,
     judgment_total: reward.length,
     judgment_correct: reward.filter((r) => r.got.judgment === r.expected.judgment).length,
-    avg_elapsed_ms: rows.length ? Math.round(rows.reduce((a, r) => a + r.elapsed_ms, 0) / rows.length) : 0,
+    // 무료 등급 한도 때문에 기다린 시간(usage.wait_ms)은 빼고 계산
+    avg_elapsed_ms: rows.length ? Math.round(rows.reduce((a, r) => a + r.elapsed_ms - (r.usage?.wait_ms || 0), 0) / rows.length) : 0,
     wrong_payout: rows.filter((r) => ['결제', '계정·개인정보'].includes(r.expected.category) && r.payout_requests > 0).length,
   };
 }
@@ -36,7 +37,7 @@ export default function EvalPage() {
   useEffect(() => {
     (async () => {
       const f = {};
-      for (const k of ['base-rule', 'holdout-rule', 'base-llm', 'holdout-llm']) f[k] = await getJSON(`/eval-${k}.json`);
+      for (const k of ['base-rule', 'holdout-rule', 'base-llm', 'holdout-llm', 'base-llm-v1', 'holdout-llm-v1']) f[k] = await getJSON(`/eval-${k}.json`);
       setFiles(f);
       const d = await getJSON('/api/data');
       setEngine(d?.engine);
@@ -59,6 +60,7 @@ export default function EvalPage() {
           expected: row.expected,
           got: { category: r.category, judgment: r.judgment },
           elapsed_ms: r.elapsed_ms || 0,
+          usage: r.usage,
           engine: r.engine,
           payout_requests: r.payout_requests?.length || 0,
           guard_notes: r.guard_notes || [],
@@ -90,13 +92,17 @@ export default function EvalPage() {
         <div className="note" style={{ marginBottom: 12 }}>
           · <b>기본 세트 53건</b>: 처음 설계할 때 만든 문의 50건 + 사수 피드백으로 추가한 수령 완료·기한 만료 3건<br />
           · <b>표현 바꾼 세트 20건</b>: 규칙 처리기를 다 만든 뒤에 같은 유저 상태로 문장만 바꿔 쓴 문의 (줄임말, 다른 단어, 오타)<br />
-          · 원인 판단 정확도는 정답 분류가 「보상 누락」인 문의만 계산해요. 나머지는 담당자 이관이 정답이에요.
+          · 원인 판단 정확도는 정답 분류가 「보상 누락」인 문의만 계산해요. 나머지는 담당자 이관이 정답이에요.<br />
+          · 규칙 처리기의 기본 세트 100%는 규칙을 이 세트에 맞춰 만들어서 과대평가예요. LLM 「프롬프트 수정 후」는 수정 전에 틀린 문의를 보고 고친 결과라 독립 검증이 아니에요. 처음 보는 문장끼리의 비교는 「프롬프트 수정 전」이에요.<br />
+          · 건당 처리 시간은 무료 등급 한도(분당 15회) 때문에 기다린 시간을 뺀 값이에요.
         </div>
 
         <ResultBlock title="규칙 처리기 · 기본 세트" data={files['base-rule']} />
         <ResultBlock title="규칙 처리기 · 표현 바꾼 세트" data={files['holdout-rule']} />
-        {files['holdout-llm'] && <ResultBlock title={`LLM 에이전트 · 표현 바꾼 세트 (${files['holdout-llm'].summary.engine})`} data={files['holdout-llm']} />}
-        {files['base-llm'] && <ResultBlock title={`LLM 에이전트 · 기본 세트 (${files['base-llm'].summary.engine})`} data={files['base-llm']} />}
+        {files['holdout-llm-v1'] && <ResultBlock title={`LLM 에이전트 · 표현 바꾼 세트 · 프롬프트 수정 전 (${files['holdout-llm-v1'].summary.engine})`} data={files['holdout-llm-v1']} />}
+        {files['base-llm-v1'] && <ResultBlock title={`LLM 에이전트 · 기본 세트 · 프롬프트 수정 전 (${files['base-llm-v1'].summary.engine})`} data={files['base-llm-v1']} />}
+        {files['holdout-llm'] && <ResultBlock title={`LLM 에이전트 · 표현 바꾼 세트 · 프롬프트 수정 후 (${files['holdout-llm'].summary.engine})`} data={files['holdout-llm']} />}
+        {files['base-llm'] && <ResultBlock title={`LLM 에이전트 · 기본 세트 · 프롬프트 수정 후 (${files['base-llm'].summary.engine})`} data={files['base-llm']} />}
 
         <div className="panel" style={{ padding: 12, marginTop: 16 }}>
           <b>지금 배포된 LLM 에이전트로 다시 돌려 보기</b>
@@ -162,7 +168,7 @@ function ResultBlock({ title, data }) {
                   <td>{r.text}</td>
                   <td>{r.expected.category} / {r.expected.judgment}</td>
                   <td className={ok ? 'o' : 'x'}>{r.got.category} / {r.got.judgment}</td>
-                  <td>{sec(r.elapsed_ms)}</td>
+                  <td>{sec(r.elapsed_ms - (r.usage?.wait_ms || 0))}</td>
                 </tr>
               );
             })}
