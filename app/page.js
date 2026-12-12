@@ -33,7 +33,7 @@ export default function Dashboard() {
   const [sel, setSel] = useState(null);
   const [tab, setTab] = useState('todo');
   const [busy, setBusy] = useState({});
-  const [error, setError] = useState('');
+  const [errors, setErrors] = useState({});
   const [mode, setMode] = useState('auto');
   const [showNew, setShowNew] = useState(false);
   const [extra, setExtra] = useState([]); // 직접 입력한 문의
@@ -63,7 +63,7 @@ export default function Dashboard() {
 
   async function run(q) {
     setBusy((b) => ({ ...b, [q.inquiry_id]: true }));
-    setError('');
+    setErrors((x) => ({ ...x, [q.inquiry_id]: '' }));
     try {
       const body = q.custom ? { user_id: q.user_id, text: q.text, mode } : { inquiry_id: q.inquiry_id, mode };
       const res = await fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -76,7 +76,7 @@ export default function Dashboard() {
         return n;
       });
     } catch (e) {
-      setError(String(e.message || e));
+      setErrors((x) => ({ ...x, [q.inquiry_id]: String(e.message || e) }));
     } finally {
       setBusy((b) => ({ ...b, [q.inquiry_id]: false }));
     }
@@ -197,6 +197,7 @@ export default function Dashboard() {
                     <span>{fmtTime(q.created_at)}</span>
                     <span style={{ flex: 1 }} />
                     {busy[q.inquiry_id] && <span className="badge">분석 중…</span>}
+                    {r?.attention?.length > 0 && <span className="badge b-반려" title={r.attention.join('\n')}>주의</span>}
                     {r && <span className={'badge ' + jClass(r.judgment)}>{r.judgment === '이관' ? `${r.category} 이관` : r.judgment}</span>}
                     <span className={'badge b-' + s}>{STATUS_LABEL[s]}</span>
                   </div>
@@ -227,7 +228,7 @@ export default function Dashboard() {
               onDecide={(status, reply, note) => decide(selQ.inquiry_id, status, reply, note)}
               onUndo={() => undo(selQ.inquiry_id)}
               events={data.events}
-              error={error}
+              error={errors[selQ.inquiry_id]}
             />
           )}
         </div>
@@ -288,6 +289,7 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, events, er
           <span className="note">
             {result.engine} · tool {tools}회 · {result.elapsed_ms >= 1000 ? `${(result.elapsed_ms / 1000).toFixed(1)}초` : `${result.elapsed_ms}ms`}
             {result.fallback_reason ? ' · LLM 실패로 규칙 처리기 사용' : ''}
+            {result.cached ? ' · 같은 문의의 이전 결과' : ''}
           </span>
         )}
       </div>
@@ -306,6 +308,13 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, events, er
               {result.evidence.map((e, i) => <li key={i}>{e}</li>)}
             </ul>
           </div>
+
+          {result.attention?.length > 0 && (
+            <div className="box guard">
+              <b>운영자 확인 필요</b>
+              <ul>{result.attention.map((t, i) => <li key={i}>{t}</li>)}</ul>
+            </div>
+          )}
 
           {(result.policy.reasons.length > 0 || result.guard_notes.length > 0) && (
             <>
@@ -377,7 +386,7 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, events, er
                     <summary><code>{t.name}</code> <span className="note">{shortInput(t.input)}</span></summary>
                     <pre>{JSON.stringify(t.output, null, 2)}</pre>
                   </details>
-                ) : t.type === 'guard' ? (
+                ) : t.type === 'guard' || t.type === 'attention' ? (
                   <span style={{ color: '#b91c1c' }}>{t.text}</span>
                 ) : (
                   <span className="note">{t.text}</span>
