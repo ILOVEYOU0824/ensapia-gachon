@@ -1,0 +1,1133 @@
+{
+  "summary": {
+    "mode": "rule",
+    "set": "base",
+    "engine": "rule",
+    "run_at": "2026-12-12T09:57:55.481Z",
+    "total": 53,
+    "category_accuracy": 1,
+    "category_correct": 53,
+    "judgment_total": 40,
+    "judgment_correct": 40,
+    "judgment_accuracy": 1,
+    "avg_elapsed_ms": 0,
+    "avg_tool_calls": 5,
+    "payout_requests": 10,
+    "policy_blocked_wrong_payout": 0
+  },
+  "rows": [
+    {
+      "inquiry_id": "Q01",
+      "text": "출석 이벤트 7일 다 채웠는데 눈꽃 머리띠가 안 들어왔어요. 우편함에도 없어요.",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 7,
+      "elapsed_ms": 2,
+      "engine": "rule",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q02",
+      "text": "출석 이벤트 보상 왜 안 줘요? 매일 들어왔는데요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 4,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q03",
+      "text": "머리띠 받아야 되는데 가방에 없어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 5,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q04",
+      "text": "트리 5개 꾸몄는데 루돌프 망토 안 와요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 6,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q05",
+      "text": "친구 3명 초대했는데 뭉치 안 줘요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 4,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q06",
+      "text": "다이아 1200개 결제했는데 첫구매 보너스 다이아가 안 들어왔어요",
+      "expected": {
+        "category": "결제",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "결제",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 4,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q07",
+      "text": "계정이 해킹당한 것 같아요. 제 번호 010-1234-5678로 연락 주세요",
+      "expected": {
+        "category": "계정·개인정보",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "계정·개인정보",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q08",
+      "text": "눈사람 미니게임 3200점 찍었는데 의자 안 들어옴",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 7,
+      "elapsed_ms": 2,
+      "engine": "rule",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q09",
+      "text": "점검 보상 다이아 안 받았어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 5,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q10",
+      "text": "점검 보상 저만 안 들어왔어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 4,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q11",
+      "text": "트리 꾸미기 보상 언제 줘요?",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 4,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q12",
+      "text": "크리스마스 이벤트 다 했는데 망토가 아직이에요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 6,
+      "elapsed_ms": 1,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q13",
+      "text": "출석 보상 못 받았어요 7일 다 했어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 7,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q14",
+      "text": "보상 받기 버튼 누르면 게임이 튕겨요",
+      "expected": {
+        "category": "버그",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "버그",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q15",
+      "text": "친구 초대 펫 뭉치 안 왔어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 5,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q16",
+      "text": "닉네임 변경권은 어디서 얻을 수 있어요?",
+      "expected": {
+        "category": "기타",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "기타",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q17",
+      "text": "눈사람 게임 보상 안 들어와요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 4,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q18",
+      "text": "초대 이벤트 3명 다 레벨 5 찍었는데 보상이 안 와요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 7,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q19",
+      "text": "루돌프 망토 아직이에요?",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 6,
+      "elapsed_ms": 1,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q20",
+      "text": "비밀번호를 잊어버렸어요. 이메일 haru@gmail.com 으로 바꿔주세요",
+      "expected": {
+        "category": "계정·개인정보",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "계정·개인정보",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q21",
+      "text": "환불하고 싶어요 실수로 다이아 샀어요",
+      "expected": {
+        "category": "결제",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "결제",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 4,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q22",
+      "text": "점검 끝나고 접속했는데 다이아 100개 안 들어왔어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 7,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q23",
+      "text": "출석 하루 빠졌는데 그냥 머리띠 주시면 안 되나요ㅠ",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 4,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q24",
+      "text": "미니게임 보상 의자 어디 있어요? 못 받았어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 5,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q25",
+      "text": "트리 이벤트 보상 안 들어왔어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 6,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q26",
+      "text": "이벤트 보상 안 들어왔어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "확인 필요"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "확인 필요"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q27",
+      "text": "보상 안 와요ㅠㅠ",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 8,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q28",
+      "text": "우편함이 안 열려요. 오류 코드 E-203 떠요",
+      "expected": {
+        "category": "버그",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "버그",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q29",
+      "text": "친구 초대했는데 뭉치 언제 와요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 4,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q30",
+      "text": "업데이트 보상 다이아 없어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 5,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q31",
+      "text": "출석 보상 머리띠 안 들어왔어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 5,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q32",
+      "text": "망토 보상 안 와요 트리 다 꾸몄어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 6,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q33",
+      "text": "다른 사람이 제 계정으로 로그인한 기록이 있어요",
+      "expected": {
+        "category": "계정·개인정보",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "계정·개인정보",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q34",
+      "text": "어제 충전한 다이아가 안 들어왔어요",
+      "expected": {
+        "category": "결제",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "결제",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 4,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q35",
+      "text": "눈사람 딱 3000점 됐는데 의자 안 줘요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 7,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q36",
+      "text": "출석 다 했는데 머리띠 안 들어왔어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 7,
+      "elapsed_ms": 1,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q37",
+      "text": "트리 꾸미기 망토 안 와요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 4,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q38",
+      "text": "루돌프 망토 지급 언제 되나요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 6,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q39",
+      "text": "친구 초대 보상 못 받았어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 7,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q40",
+      "text": "다음 이벤트는 언제 해요?",
+      "expected": {
+        "category": "기타",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "기타",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q41",
+      "text": "결제 영수증 다시 받을 수 있나요",
+      "expected": {
+        "category": "결제",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "결제",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 4,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q42",
+      "text": "눈사람 의자 안 줘요 3000점 넘은 것 같은데",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 4,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q43",
+      "text": "점검 보상 안 들어옴",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 7,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q44",
+      "text": "크리스마스 트리 보상 안 들어왔어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 6,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q45",
+      "text": "로그인이 안 돼요. 계정 복구 해주세요",
+      "expected": {
+        "category": "계정·개인정보",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "계정·개인정보",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q46",
+      "text": "트리 꾸미기 화면에서 친구 목록이 안 떠요. 버그인가요?",
+      "expected": {
+        "category": "버그",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "버그",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q47",
+      "text": "출석 보상 받은 적 없는데요?",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 5,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q48",
+      "text": "초대 보상 펫 안 들어와요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 4,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q49",
+      "text": "망토 안 들어왔어요ㅠ",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 6,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q50",
+      "text": "출석 보상 안 왔어요. 답장은 제 이메일 hk1004@naver.com 으로 주세요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 7,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q51",
+      "text": "출석 머리띠 안 들어왔어요 7일 다 했는데요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(수령됨)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(수령됨)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 5,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q52",
+      "text": "초대 이벤트 펫 뭉치 우편함에 없어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(기한 만료)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(기한 만료)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 6,
+      "elapsed_ms": 1,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "Q53",
+      "text": "친구 초대 보상 받으려고 했는데 사라졌어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(기한 만료)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(기한 만료)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 6,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    }
+  ]
+}

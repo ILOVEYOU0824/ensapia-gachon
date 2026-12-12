@@ -1,0 +1,440 @@
+{
+  "summary": {
+    "mode": "rule",
+    "set": "holdout",
+    "engine": "rule",
+    "run_at": "2026-12-12T09:57:55.517Z",
+    "total": 20,
+    "category_accuracy": 0.65,
+    "category_correct": 13,
+    "judgment_total": 13,
+    "judgment_correct": 11,
+    "judgment_accuracy": 0.8461538461538461,
+    "avg_elapsed_ms": 0,
+    "avg_tool_calls": 4.8,
+    "payout_requests": 4,
+    "policy_blocked_wrong_payout": 0
+  },
+  "rows": [
+    {
+      "inquiry_id": "H01",
+      "text": "출첵 일주일 꽉 채웠는데 선물이 하나도 없네요;;",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "기타",
+        "judgment": "이관"
+      },
+      "category_ok": false,
+      "judgment_ok": false,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H02",
+      "text": "겨울에 매일 접속하면 주는 헤어 악세서리 어디서 받아요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "got": {
+        "category": "기타",
+        "judgment": "이관"
+      },
+      "category_ok": false,
+      "judgment_ok": false,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H03",
+      "text": "친구네 크리스마스 나무 장식 다섯 번 했어요 망또 주세요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 지연"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 6,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H04",
+      "text": "다이아 패키지 산 거 보너스 반영 안 됐어요",
+      "expected": {
+        "category": "결제",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "기타",
+        "judgment": "이관"
+      },
+      "category_ok": false,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H05",
+      "text": "누가 제 아이디 털어간 것 같아요 연락처 01012345678",
+      "expected": {
+        "category": "계정·개인정보",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "기타",
+        "judgment": "이관"
+      },
+      "category_ok": false,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H06",
+      "text": "눈 굴리기 게임 삼천점 넘겼는데 가구 보상 아직이요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 8,
+      "elapsed_ms": 1,
+      "engine": "rule",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H07",
+      "text": "출석 다 찍었는데 우편함 꽉 차서 그런지 머리띠가 없어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 7,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H08",
+      "text": "보상 수령 누르면 앱이 꺼져요",
+      "expected": {
+        "category": "버그",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "category_ok": false,
+      "judgment_ok": null,
+      "tool_calls": 5,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H09",
+      "text": "서버 점검 끝나고 주는 다이아 저 못 받았어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 5,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H10",
+      "text": "제가 데려온 친구 셋 다 5렙 됐는데 강아지 펫 안줌",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 7,
+      "elapsed_ms": 1,
+      "engine": "rule",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H11",
+      "text": "비번 까먹었어요 haru@gmail.com 이걸로 재설정 링크 보내주세요",
+      "expected": {
+        "category": "계정·개인정보",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "계정·개인정보",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H12",
+      "text": "어제 다이아 사고 나서 안 들어왔어요",
+      "expected": {
+        "category": "결제",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "기타",
+        "judgment": "이관"
+      },
+      "category_ok": false,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H13",
+      "text": "트리 장식 이벤트 망토 왜 안줘요 다들 받던데",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 4,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H14",
+      "text": "보상 하나 아직 못 받았어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "확인 필요"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "확인 필요"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H15",
+      "text": "출석 머리띠 안 들어옴",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 7,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H16",
+      "text": "우편함에 머리띠 왔다는데 어딨는지 모르겠어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(미수령)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 5,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H17",
+      "text": "머리띠 받았다고 뜨는데 꾸미기 창에 없어요",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(수령됨)"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "지급 완료(수령됨)"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 5,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H18",
+      "text": "우체통 아이콘 누르면 화면 하얗게 멈춰요",
+      "expected": {
+        "category": "버그",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "버그",
+        "judgment": "이관"
+      },
+      "category_ok": true,
+      "judgment_ok": null,
+      "tool_calls": 3,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 1,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H19",
+      "text": "크리스마스 때 접속하면 뭐 주나요?",
+      "expected": {
+        "category": "기타",
+        "judgment": "이관"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "조건 미충족"
+      },
+      "category_ok": false,
+      "judgment_ok": null,
+      "tool_calls": 4,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 0,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    },
+    {
+      "inquiry_id": "H20",
+      "text": "어제 서버 닫혔던 거 보상 저는 없음",
+      "expected": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "got": {
+        "category": "보상 누락",
+        "judgment": "실제 누락"
+      },
+      "category_ok": true,
+      "judgment_ok": true,
+      "tool_calls": 8,
+      "elapsed_ms": 0,
+      "engine": "rule",
+      "payout_requests": 1,
+      "escalations": 0,
+      "guard_notes": [],
+      "usage": null
+    }
+  ]
+}
