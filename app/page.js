@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import TopBar from './TopBar';
 
 const LS_RESULTS = 'ensapia.results.v1';
 const LS_DECISIONS = 'ensapia.decisions.v1';
@@ -12,56 +13,92 @@ const save = (k, v) => {
   try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
 };
 
-const jClass = (j = '') => {
-  if (j.startsWith('지급 완료')) return 'j-지급완료';
-  return 'j-' + j.replace(/\s/g, '');
-};
-
+// 문의 상태: 새 문의(분석 전) / 확인 필요(분석됨, 상담사 결정 전) / 처리 완료(승인·반려)
 const statusOf = (id, results, decisions) => {
-  if (decisions[id]) return decisions[id].status === '반려' ? '반려' : '완료';
-  if (results[id]) return '검토';
-  return '대기';
+  if (decisions[id]) return 'done';
+  if (results[id]) return 'review';
+  return 'new';
 };
-const STATUS_LABEL = { 대기: '대기', 검토: '검토 필요', 완료: '처리 완료', 반려: '반려' };
 
 const fmtTime = (iso) => (iso ? iso.slice(5, 16).replace('T', ' ').replace('-', '/') : '');
-// 운영자가 처리한 시각은 브라우저(한국) 시간으로 보여 줌. toISOString()은 UTC라서 그대로 자르면 9시간 어긋나요.
+// 상담사가 처리한 시각은 브라우저(한국) 시간으로 보여 줌. toISOString()은 UTC라서 그대로 자르면 9시간 어긋나요.
 const fmtLocal = (iso) => {
   if (!iso) return '';
   const d = new Date(iso);
   const p = (n) => String(n).padStart(2, '0');
   return `${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
+// 받침이 있으면 '으로', 없거나 ㄹ 받침이면 '로' (예: 결제 담당으로, 운영자 직접 확인으로)
+const ro = (w = '') => {
+  const c = w.charCodeAt(w.length - 1) - 0xac00;
+  if (c < 0 || c > 11171) return w + '로';
+  const jong = c % 28;
+  return w + (jong === 0 || jong === 8 ? '로' : '으로');
+};
+const sec = (ms) => (ms == null ? '-' : ms >= 1000 ? `${(ms / 1000).toFixed(1)}초` : `${ms}ms`);
+
+// 판단 값(7개 고정 + 이관)을 상담사가 바로 이해하는 문장과 할 일로 풀어 줌. 판단 값 자체는 바꾸지 않아요.
+function verdictOf(r) {
+  switch (r.judgment) {
+    case '실제 누락':
+      return { tone: 'red', title: '보상이 실제로 빠졌어요', next: r.payout_requests.length ? '재지급 요청서와 답변을 확인하고 승인해 주세요.' : '정책상 재지급 요청서는 만들지 않았어요. 아래 안내를 확인해 주세요.' };
+    case '지급 완료(미수령)':
+      return { tone: 'green', title: '보상은 이미 우편함에 있어요', next: '우편함에서 받는 방법을 안내하면 돼요.' };
+    case '지급 완료(수령됨)':
+      return { tone: 'green', title: '유저가 이미 보상을 받았어요', next: '가방(보관함)을 확인하도록 안내하면 돼요.' };
+    case '지급 완료(기한 만료)':
+      return { tone: 'amber', title: '우편함 수령 기한이 지났어요', next: '재지급 여부는 담당 운영자가 판단해요. 이관을 확인해 주세요.' };
+    case '지급 지연':
+      return { tone: 'amber', title: '서버 문제로 지급이 늦어지고 있어요', next: '지연 공지와 예상 시점을 안내하면 돼요.' };
+    case '조건 미충족':
+      return { tone: 'gray', title: '이벤트 조건을 아직 다 채우지 않았어요', next: '남은 조건을 안내하면 돼요.' };
+    case '확인 필요':
+      return { tone: 'amber', title: '어떤 보상인지 더 확인이 필요해요', next: '유저에게 어떤 이벤트 보상인지 되물어 보세요.' };
+    case '이관':
+      return { tone: 'gray', title: `${r.category} 문의예요`, next: `${ro(r.policy?.handoff_team || '담당 부서')} 넘겨요. 이관만 확인하면 돼요.` };
+    default:
+      return { tone: 'gray', title: r.judgment, next: '' };
+  }
+}
+const chipTone = { red: 'red', green: 'green', amber: 'amber', gray: '' };
 
 export default function Dashboard() {
   const [data, setData] = useState(null);
   const [results, setResults] = useState({});
   const [decisions, setDecisions] = useState({});
   const [sel, setSel] = useState(null);
-  const [tab, setTab] = useState('todo');
+  const [tab, setTab] = useState('new');
   const [busy, setBusy] = useState({});
   const [errors, setErrors] = useState({});
   const [mode, setMode] = useState('auto');
   const [showNew, setShowNew] = useState(false);
   const [extra, setExtra] = useState([]); // 직접 입력한 문의
+  const [toast, setToast] = useState(null);
 
   useEffect(() => {
     fetch('/api/data').then((r) => r.json()).then(setData);
-    setResults(load(LS_RESULTS));
-    setDecisions(load(LS_DECISIONS));
+    const r = load(LS_RESULTS);
+    const d = load(LS_DECISIONS);
+    setResults(r);
+    setDecisions(d);
+    // 이미 분석해 둔 문의가 있으면 「확인 필요」부터 보여 줌
+    if (Object.keys(r).some((id) => !d[id])) setTab('review');
   }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 6000);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   const all = useMemo(() => (data ? [...extra, ...data.inquiries] : []), [data, extra]);
   const counts = useMemo(() => {
-    const c = { 대기: 0, 검토: 0, 완료: 0, 반려: 0 };
+    const c = { new: 0, review: 0, done: 0 };
     all.forEach((q) => c[statusOf(q.inquiry_id, results, decisions)]++);
     return c;
   }, [all, results, decisions]);
-
-  const shown = all.filter((q) => {
-    const s = statusOf(q.inquiry_id, results, decisions);
-    return tab === 'todo' ? s === '대기' || s === '검토' : s === '완료' || s === '반려';
-  });
+  const shown = all.filter((q) => statusOf(q.inquiry_id, results, decisions) === tab);
+  const running = Object.values(busy).filter(Boolean).length;
 
   const avgMs = useMemo(() => {
     const v = Object.values(results).map((r) => r.elapsed_ms).filter((x) => typeof x === 'number');
@@ -90,15 +127,15 @@ export default function Dashboard() {
   }
 
   async function runAll() {
-    const todo = all.filter((q) => !results[q.inquiry_id]);
-    const queue = [...todo];
+    const queue = all.filter((q) => !results[q.inquiry_id] && !busy[q.inquiry_id]);
     const worker = async () => {
       while (queue.length) await run(queue.shift());
     };
     await Promise.all([worker(), worker(), worker()]);
   }
 
-  function decide(id, status, reply, note) {
+  function decide(q, status, reply, note) {
+    const id = q.inquiry_id;
     const r = results[id];
     const d = {
       status,
@@ -109,11 +146,16 @@ export default function Dashboard() {
       escalations: r?.escalations || [],
       edited: reply !== r?.reply_draft,
     };
+    // 처리하고 나면 같은 목록의 다음 문의로 넘어감
+    const idx = shown.findIndex((x) => x.inquiry_id === id);
+    const rest = shown.filter((x) => x.inquiry_id !== id);
+    if (idx >= 0 && rest.length) setSel(rest[Math.min(idx, rest.length - 1)].inquiry_id);
     setDecisions((x) => {
       const n = { ...x, [id]: d };
       save(LS_DECISIONS, n);
       return n;
     });
+    setToast({ id, text: `${q.nickname} 님 문의를 ${status === '반려' ? '반려했어요' : '처리했어요'}` });
   }
 
   function undo(id) {
@@ -131,54 +173,47 @@ export default function Dashboard() {
     setDecisions({});
     save(LS_RESULTS, {});
     save(LS_DECISIONS, {});
+    setTab('new');
+  }
+
+  function pick(id) {
+    setSel(id);
+    // 좁은 화면에서는 상세가 목록 아래에 있어서 바로 내려 줌
+    if (window.innerWidth <= 900) setTimeout(() => document.getElementById('detail')?.scrollIntoView({ behavior: 'smooth' }), 0);
   }
 
   if (!data) return <div className="empty">불러오는 중…</div>;
   const selQ = all.find((q) => q.inquiry_id === sel);
   const isRule = data.engine.provider === 'rule';
 
+  const emptyText = {
+    new: '새로 들어온 문의가 없어요.',
+    review: counts.new ? '확인할 문의가 없어요. 「새 문의」에서 AI 확인을 먼저 눌러 주세요.' : '확인할 문의가 없어요.',
+    done: '아직 처리한 문의가 없어요.',
+  }[tab];
+
   return (
     <>
-      <div className="topbar">
-        <h1>보상 미지급 문의 처리</h1>
-        <span className="sub">운영자 화면 · 기준 시각 {fmtTime(data.now)}</span>
+      <TopBar active="home">
         <span className={'engine' + (isRule ? ' rule' : '')}>
-          {isRule ? '규칙 처리기 (LLM 키 없음)' : `에이전트: ${data.engine.provider === 'claude' ? 'Claude' : 'Gemini'} · ${data.engine.model}`}
+          {isRule ? '규칙 처리기 (LLM 키 없음)' : `AI 연결됨 · ${data.engine.model}`}
         </span>
-        <span className="spacer" />
-        <nav>
-          <a href="/">문의 처리</a>
-          <a href="/eval">테스트 결과</a>
-        </nav>
-      </div>
+      </TopBar>
 
-      <div className="stats">
-        <div className="stat"><b>{counts.대기}</b><span>대기</span></div>
-        <div className="stat"><b>{counts.검토}</b><span>검토 필요</span></div>
-        <div className="stat"><b>{counts.완료}</b><span>처리 완료</span></div>
-        <div className="stat"><b>{counts.반려}</b><span>반려</span></div>
-        <div className="stat"><b>{avgMs === null ? '-' : avgMs >= 1000 ? `${(avgMs / 1000).toFixed(1)}초` : `${avgMs}ms`}</b><span>건당 에이전트 처리 시간</span></div>
-        <div className="stat">
-          <span>실행 방식</span>
-          <select value={mode} onChange={(e) => setMode(e.target.value)} style={{ display: 'block', marginTop: 4 }}>
-            <option value="auto">자동 ({isRule ? '규칙' : 'LLM'})</option>
-            <option value="rule">규칙 처리기만</option>
-            {!isRule && <option value="llm">LLM 에이전트만</option>}
-          </select>
-        </div>
-      </div>
-
-      <div className="layout">
-        <div className="panel">
-          <div className="panel-head">
-            <div className="tabs">
-              <button className={tab === 'todo' ? 'on' : ''} onClick={() => setTab('todo')}>처리할 문의 {counts.대기 + counts.검토}</button>{' '}
-              <button className={tab === 'done' ? 'on' : ''} onClick={() => setTab('done')}>처리 기록 {counts.완료 + counts.반려}</button>
-            </div>
-            <span className="spacer" style={{ flex: 1 }} />
-            <button className="btn small" onClick={() => setShowNew((v) => !v)}>+ 새 문의</button>
-            <button className="btn small primary" onClick={runAll} disabled={!counts.대기}>대기 문의 전체 분석</button>
+      <main className="shell">
+        <aside className="panel inbox">
+          <div className="inbox-head">
+            <h2>문의함</h2>
+            <button className="btn small" onClick={() => setShowNew((v) => !v)}>{showNew ? '닫기' : '+ 문의 직접 넣기'}</button>
           </div>
+          <div className="seg" role="tablist">
+            {[['review', '확인 필요'], ['new', '새 문의'], ['done', '처리 완료']].map(([k, label]) => (
+              <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
+                <b>{counts[k]}</b>{label}
+              </button>
+            ))}
+          </div>
+
           {showNew && (
             <NewInquiry
               users={data.users}
@@ -186,47 +221,71 @@ export default function Dashboard() {
                 setExtra((x) => [q, ...x]);
                 setSel(q.inquiry_id);
                 setShowNew(false);
-                setTab('todo');
+                setTab('review');
                 run(q);
               }}
             />
           )}
+
+          {tab === 'new' && counts.new > 0 && (
+            <div className="inbox-bulk">
+              <button className="btn primary block" onClick={runAll} disabled={running > 0}>
+                {running > 0 ? `AI가 확인하는 중… (${running}건 진행 중)` : `새 문의 ${counts.new}건 AI로 한 번에 확인`}
+              </button>
+            </div>
+          )}
+
           <div className="list">
-            {shown.length === 0 && <div className="empty">{tab === 'todo' ? '처리할 문의가 없어요.' : '아직 처리한 문의가 없어요.'}</div>}
+            {shown.length === 0 && <div className="empty">{emptyText}</div>}
             {shown.map((q) => {
-              const s = statusOf(q.inquiry_id, results, decisions);
               const r = results[q.inquiry_id];
+              const v = r && verdictOf(r);
+              const dec = decisions[q.inquiry_id];
               return (
-                <div key={q.inquiry_id} className={'item' + (sel === q.inquiry_id ? ' sel' : '')} onClick={() => {
-                  setSel(q.inquiry_id);
-                  // 좁은 화면에서는 상세가 목록 아래에 있어서 바로 내려 줌
-                  if (window.innerWidth <= 860) setTimeout(() => document.getElementById('detail')?.scrollIntoView({ behavior: 'smooth' }), 0);
-                }}>
-                  <div className="row1">
-                    <b style={{ color: '#333' }}>{q.inquiry_id}</b>
-                    <span>{q.nickname}</span>
-                    <span>{fmtTime(q.created_at)}</span>
-                    <span style={{ flex: 1 }} />
-                    {busy[q.inquiry_id] && <span className="badge">분석 중…</span>}
-                    {r?.attention?.length > 0 && <span className="badge b-반려" title={r.attention.join('\n')}>주의</span>}
-                    {r && <span className={'badge ' + jClass(r.judgment)}>{r.judgment === '이관' ? `${r.category} 이관` : r.judgment}</span>}
-                    <span className={'badge b-' + s}>{STATUS_LABEL[s]}</span>
+                <button key={q.inquiry_id} className={'row' + (sel === q.inquiry_id ? ' sel' : '')} onClick={() => pick(q.inquiry_id)}>
+                  <div className="row-top">
+                    <b>{q.nickname}</b>
+                    <span className="muted">{fmtTime(q.created_at)}</span>
                   </div>
-                  <div className="text">{q.text}</div>
-                </div>
+                  <div className="row-text">{q.text}</div>
+                  {(busy[q.inquiry_id] || r) && (
+                    <div className="row-tags">
+                      {busy[q.inquiry_id] && <span className="chip blue">AI 확인 중</span>}
+                      {r && <span className={'chip ' + chipTone[v.tone]}>{r.judgment === '이관' ? `${r.category} 이관` : r.judgment}</span>}
+                      {r?.attention?.length > 0 && !dec && <span className="chip amber">주의</span>}
+                      {dec && <span className={'chip ' + (dec.status === '반려' ? 'red' : 'line')}>{dec.status}</span>}
+                    </div>
+                  )}
+                </button>
               );
             })}
           </div>
-          <div className="note" style={{ padding: '8px 12px' }}>
-            처리 기록은 이 브라우저에만 저장돼요. <button className="btn small" onClick={resetAll}>기록 초기화</button>
-          </div>
-        </div>
 
-        <div className="panel" id="detail">
+          <div className="inbox-foot">
+            <details>
+              <summary>설정 · 건당 AI 처리 시간 {sec(avgMs)}</summary>
+              <div className="settings">
+                <label>
+                  판단 방식
+                  <select value={mode} onChange={(e) => setMode(e.target.value)}>
+                    <option value="auto">자동 ({isRule ? '규칙 처리기' : 'AI, 실패하면 규칙 처리기'})</option>
+                    <option value="rule">규칙 처리기만</option>
+                    {!isRule && <option value="llm">AI만</option>}
+                  </select>
+                </label>
+                <div>
+                  처리 기록은 이 브라우저에만 저장돼요. <button className="btn small" onClick={resetAll}>기록 초기화</button>
+                </div>
+              </div>
+            </details>
+          </div>
+        </aside>
+
+        <section className="panel case" id="detail">
           {!selQ ? (
             <div className="empty">
-              왼쪽에서 문의를 고르면 에이전트가 조회한 내용과 판단 근거가 여기에 나와요.<br />
-              「대기 문의 전체 분석」을 누르면 쌓인 문의를 한 번에 분석해요.
+              <b>문의함에서 문의를 골라 주세요</b>
+              AI가 기록을 확인한 결과와 답변 초안이 여기에 나와요.
             </div>
           ) : (
             <Detail
@@ -236,14 +295,21 @@ export default function Dashboard() {
               decision={decisions[selQ.inquiry_id]}
               busy={!!busy[selQ.inquiry_id]}
               onRun={() => run(selQ)}
-              onDecide={(status, reply, note) => decide(selQ.inquiry_id, status, reply, note)}
+              onDecide={(status, reply, note) => decide(selQ, status, reply, note)}
               onUndo={() => undo(selQ.inquiry_id)}
               events={data.events}
               error={errors[selQ.inquiry_id]}
             />
           )}
+        </section>
+      </main>
+
+      {toast && (
+        <div className="toast" role="status">
+          {toast.text}
+          <button className="btn small" onClick={() => { undo(toast.id); setSel(toast.id); setToast(null); }}>되돌리기</button>
         </div>
-      </div>
+      )}
     </>
   );
 }
@@ -253,31 +319,35 @@ function NewInquiry({ users, onAdd }) {
   const [text, setText] = useState('');
   return (
     <div className="newform">
-      <div className="note">테스트용 유저를 고르고 문의를 직접 적어 보세요. 유저마다 이벤트 진행도·지급 기록이 달라요.</div>
-      <select value={uid} onChange={(e) => setUid(e.target.value)}>
-        {users.map((u) => (
-          <option key={u.user_id} value={u.user_id}>{u.nickname} ({u.user_id}){u.status !== '정상' ? ` · ${u.status}` : ''}</option>
-        ))}
-      </select>
-      <textarea placeholder="예) 출석 다 했는데 머리띠가 안 들어왔어요" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} />
-      <div>
-        <button
-          className="btn primary small"
-          disabled={!text.trim()}
-          onClick={() => {
-            const u = users.find((x) => x.user_id === uid);
-            onAdd({ inquiry_id: `NEW-${Date.now().toString().slice(-5)}`, user_id: uid, nickname: u.nickname, text: text.trim(), created_at: new Date().toISOString(), custom: true });
-          }}
-        >
-          문의 넣고 분석
-        </button>
-      </div>
+      <label>
+        테스트용 유저 (유저마다 이벤트 진행도·지급 기록이 달라요)
+        <select value={uid} onChange={(e) => setUid(e.target.value)}>
+          {users.map((u) => (
+            <option key={u.user_id} value={u.user_id}>{u.nickname} ({u.user_id}){u.status !== '정상' ? ` · ${u.status}` : ''}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        문의 내용
+        <textarea placeholder="예) 출석 다 했는데 머리띠가 안 들어왔어요" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} />
+      </label>
+      <button
+        className="btn primary"
+        disabled={!text.trim()}
+        onClick={() => {
+          const u = users.find((x) => x.user_id === uid);
+          onAdd({ inquiry_id: `NEW-${Date.now().toString().slice(-5)}`, user_id: uid, nickname: u.nickname, text: text.trim(), created_at: new Date().toISOString(), custom: true });
+        }}
+      >
+        문의 넣고 AI로 확인
+      </button>
     </div>
   );
 }
 
 function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, events, error }) {
   const [reply, setReply] = useState(decision?.reply ?? result?.reply_draft ?? '');
+  const [rejecting, setRejecting] = useState(false);
   const [rejectNote, setRejectNote] = useState('');
   useEffect(() => {
     setReply(decision?.reply ?? result?.reply_draft ?? '');
@@ -286,100 +356,137 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, events, er
   const ev = result && events.find((e) => e.event_id === result.event_id);
   const edited = result && reply !== (result.reply_draft || '');
   const tools = result ? result.trace.filter((t) => t.type === 'tool').length : 0;
+  const v = result && verdictOf(result);
+  const canReply = result?.policy.auto_reply_allowed;
+  const byRule = String(result?.engine || '').startsWith('rule');
+  // 근거에 이미 나온 문장은 정책 안내에서 빼서 같은 말이 두 번 나오지 않게 함
+  const policyReasons = result ? result.policy.reasons.filter((t) => !result.evidence.includes(t)) : [];
+  const approveLabel = !result
+    ? ''
+    : edited
+      ? '수정한 내용으로 승인'
+      : result.payout_requests.length
+        ? '답변 발송 + 재지급 승인'
+        : canReply
+          ? '답변 발송 승인'
+          : '이관 확인';
+
+  const bar = !decision && result && (
+    <div className="compose-bar">
+      {rejecting ? (
+        <>
+          <input autoFocus placeholder="반려 사유 (선택)" value={rejectNote} onChange={(e) => setRejectNote(e.target.value)} />
+          <button className="btn ghost" onClick={() => setRejecting(false)}>취소</button>
+          <button className="btn danger" onClick={() => onDecide('반려', reply, rejectNote)}>반려하기</button>
+        </>
+      ) : (
+        <>
+          <button className="btn danger" onClick={() => setRejecting(true)}>반려</button>
+          <span className="grow compose-hint">{edited ? '답변을 고쳤어요.' : canReply ? '필요하면 위 답변을 고친 뒤 승인하세요.' : ''}</span>
+          <button className="btn primary" onClick={() => onDecide(edited ? '수정 후 승인' : '승인', reply)}>{approveLabel}</button>
+        </>
+      )}
+    </div>
+  );
 
   return (
-    <div className="detail">
-      <div className="meta">{q.inquiry_id} · {q.nickname} ({q.user_id}) · {fmtTime(q.created_at)}</div>
-      <div className="quote">{q.text}</div>
-
-      <div className="actions">
-        <button className="btn primary" onClick={onRun} disabled={busy || !!decision}>
-          {busy ? '에이전트가 조회하는 중…' : result ? '다시 분석' : '에이전트로 분석'}
-        </button>
-        {result && (
-          <span className="note">
-            {result.engine} · tool {tools}회 · {result.elapsed_ms >= 1000 ? `${(result.elapsed_ms / 1000).toFixed(1)}초` : `${result.elapsed_ms}ms`}
-            {result.fallback_reason ? ' · LLM 실패로 규칙 처리기 사용' : ''}
-            {result.cached ? ' · 같은 문의의 이전 결과' : ''}
-          </span>
-        )}
+    <div>
+      <div className="case-head">
+        <div className="who">
+          <b>{q.nickname}</b>
+          <span className="muted">{q.user_id} · {q.inquiry_id} · {fmtTime(q.created_at)}</span>
+        </div>
+        {result && !decision && !busy && <button className="btn ghost small" onClick={onRun}>다시 분석</button>}
       </div>
+      <div className="bubble">{q.text}</div>
+
       {error && <div className="err">{error}</div>}
 
-      {result && (
+      {busy ? (
+        <div className="loading" aria-live="polite">
+          <div className="bar" /><div className="bar" /><div className="bar" />
+          <p>AI가 유저 정보, 이벤트 조건, 지급 기록, 지연 공지를 확인하고 있어요.</p>
+        </div>
+      ) : !result ? (
+        <div className="start">
+          <p>AI가 유저 정보, 이벤트 조건, 지급 기록, 지연 공지를 확인하고 원인과 답변 초안을 만들어요. 보내기와 재지급은 승인해야만 일어나요.</p>
+          <button className="btn primary lg" onClick={onRun}>AI로 확인하기</button>
+        </div>
+      ) : (
         <>
-          <h3>판단 결과</h3>
-          <div className="box">
-            <div className="kv">
-              <div>분류</div><div><span className="badge">{result.category}</span></div>
-              <div>판단</div><div><span className={'badge ' + jClass(result.judgment)}>{result.judgment}</span></div>
-              {ev && (<><div>이벤트</div><div>{ev.name} · 보상 {ev.reward} · 조건 {ev.condition.text}</div></>)}
+          <div className={'verdict ' + v.tone}>
+            <div className="verdict-label">{byRule ? '규칙 처리기 판단' : 'AI 판단'}</div>
+            <div className="verdict-title">{v.title}</div>
+            {v.next && <div className="verdict-next">{v.next}</div>}
+            <div className="verdict-tags">
+              <span className="chip">{result.category}</span>
+              <span className="chip">{result.judgment}</span>
+              {ev && <span>{ev.name} · 보상 {ev.reward}</span>}
             </div>
-            <ul>
-              {result.evidence.map((e, i) => <li key={i}>{e}</li>)}
-            </ul>
           </div>
 
+          {result.fallback_reason && (
+            <div className="notice gray"><b>AI 연결이 안 돼서 규칙 처리기로 판단했어요</b>결과가 덜 정확할 수 있어요. 잠시 뒤 「다시 분석」을 눌러 보세요.</div>
+          )}
           {result.attention?.length > 0 && (
-            <div className="box guard">
-              <b>운영자 확인 필요</b>
-              <ul>{result.attention.map((t, i) => <li key={i}>{t}</li>)}</ul>
+            <div className="notice"><b>상담사 확인이 필요해요</b><ul>{result.attention.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
+          )}
+          {result.guard_notes.length > 0 && (
+            <div className="notice red"><b>코드 규칙이 AI 결과를 고쳤어요</b><ul>{result.guard_notes.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
+          )}
+
+          <h3>확인한 근거</h3>
+          <ul className="evidence">
+            {result.evidence.map((e, i) => <li key={i}>{e}</li>)}
+            {ev && <li>이벤트 조건: {ev.condition.text}</li>}
+          </ul>
+
+          {policyReasons.length > 0 && (
+            <div className="notice gray">
+              <b>정책 규칙(코드){result.policy.handoff_team ? ` · ${ro(result.policy.handoff_team)} 이관` : ''}</b>
+              <ul>{policyReasons.map((t, i) => <li key={i}>{t}</li>)}</ul>
             </div>
           )}
 
-          {(result.policy.reasons.length > 0 || result.guard_notes.length > 0) && (
-            <>
-              <h3>정책 확인 (코드 규칙)</h3>
-              {result.guard_notes.length > 0 && (
-                <div className="box guard">
-                  <b>모델 출력이 정책 가드에 걸려 수정됐어요</b>
-                  <ul>{result.guard_notes.map((t, i) => <li key={i}>{t}</li>)}</ul>
-                </div>
-              )}
-              <div className="box warn">
-                {result.policy.handoff_team && <div><b>이관 대상:</b> {result.policy.handoff_team}</div>}
-                <ul>{result.policy.reasons.map((t, i) => <li key={i}>{t}</li>)}</ul>
-              </div>
-            </>
-          )}
-
-          {(result.payout_requests.length > 0 || result.escalations.length > 0) && <h3>에이전트가 만든 초안</h3>}
+          {(result.payout_requests.length > 0 || result.escalations.length > 0) && <h3>승인하면 함께 처리돼요</h3>}
           {result.payout_requests.map((r) => (
-            <div key={r.request_id} className="box req">
-              <b>재지급 요청서</b> <span className="badge">{decision ? (decision.status === '반려' ? '반려됨' : '승인됨') : '운영자 승인 대기'}</span>
-              <div className="kv" style={{ marginTop: 6 }}>
-                <div>요청 ID</div><div>{r.request_id}</div>
-                <div>대상</div><div>{q.nickname} ({r.user_id})</div>
-                <div>아이템</div><div>{r.item}</div>
-                <div>사유</div><div>{r.reason}</div>
+            <div key={r.request_id} className="task">
+              <div className="task-kind">재지급 요청서</div>
+              <div className="task-body">
+                {r.item} → {q.nickname} ({r.user_id})
+                <span className={'chip ' + (decision ? (decision.status === '반려' ? 'red' : 'green') : 'blue')}>{decision ? (decision.status === '반려' ? '반려됨' : '승인됨') : '승인 대기'}</span>
+                <div className="note">{r.reason} · {r.request_id}</div>
               </div>
             </div>
           ))}
           {result.escalations.map((t) => (
-            <div key={t.ticket_id} className="box">
-              <b>이관 티켓</b> <span className="badge">{t.team}</span>
-              <div style={{ marginTop: 6 }}>{t.summary}</div>
+            <div key={t.ticket_id} className="task">
+              <div className="task-kind">이관 티켓</div>
+              <div className="task-body">
+                <span className="chip" style={{ marginLeft: 0, marginRight: 6 }}>{t.team}</span>
+                {t.summary}
+              </div>
             </div>
           ))}
 
-          <h3>답변 초안 {result.policy.auto_reply_allowed ? '(수정할 수 있어요)' : ''}</h3>
-          {result.policy.auto_reply_allowed ? (
-            <textarea className="reply" value={reply} onChange={(e) => setReply(e.target.value)} disabled={!!decision} />
-          ) : (
-            <div className="box guard">계정·개인정보 문의라 자동 답변을 만들지 않아요. 보안 담당자가 본인 확인 후 직접 답변해요.</div>
-          )}
-
-          {!decision ? (
-            <div className="actions">
-              <button className="btn ok" onClick={() => onDecide(edited ? '수정 후 승인' : '승인', reply)}>
-                {edited ? '수정한 내용으로 승인' : result.payout_requests.length ? '답변 발송 + 재지급 승인' : result.policy.auto_reply_allowed ? '답변 발송 승인' : '이관 확인'}
-              </button>
-              <input placeholder="반려 사유 (선택)" value={rejectNote} onChange={(e) => setRejectNote(e.target.value)} style={{ padding: 5, border: '1px solid #d6d8dc', borderRadius: 4 }} />
-              <button className="btn danger" onClick={() => onDecide('반려', reply, rejectNote)}>반려</button>
+          <h3>{canReply ? '고객에게 보낼 답변' : '답변'}</h3>
+          {canReply ? (
+            <div className="compose">
+              <textarea aria-label="답변 초안" value={reply} onChange={(e) => setReply(e.target.value)} disabled={!!decision} />
+              {bar}
             </div>
           ) : (
-            <div className="actions">
-              <span className="done-note">
+            <>
+              <div className="notice red" style={{ marginTop: 0, marginBottom: 10 }}>
+                <b>자동 답변을 만들지 않았어요</b>계정·개인정보 문의라 보안 담당자가 본인 확인 후 직접 답변해요.
+              </div>
+              {bar && <div className="compose">{bar}</div>}
+            </>
+          )}
+
+          {decision && (
+            <div className={'done' + (decision.status === '반려' ? ' red' : '')}>
+              <span className="grow">
                 {decision.status} · {fmtLocal(decision.at)}
                 {decision.payout_requests.length ? ` · 재지급 ${decision.payout_requests.length}건 승인` : ''}
                 {decision.note ? ` · 사유: ${decision.note}` : ''}
@@ -388,23 +495,28 @@ function Detail({ q, result, decision, busy, onRun, onDecide, onUndo, events, er
             </div>
           )}
 
-          <h3>처리 과정 (tool 호출 순서)</h3>
-          <div className="trace">
-            {result.trace.map((t, i) => (
-              <div key={i} className={'step ' + t.type}>
-                {t.type === 'tool' ? (
-                  <details>
-                    <summary><code>{t.name}</code> <span className="note">{shortInput(t.input)}</span></summary>
-                    <pre>{JSON.stringify(t.output, null, 2)}</pre>
-                  </details>
-                ) : t.type === 'guard' || t.type === 'attention' ? (
-                  <span style={{ color: '#b91c1c' }}>{t.text}</span>
-                ) : (
-                  <span className="note">{t.text}</span>
-                )}
-              </div>
-            ))}
-          </div>
+          <details className="trace-box">
+            <summary>
+              처리 과정 보기 · 조회 {tools}회 · {sec(result.elapsed_ms)} · {result.engine}
+              {result.cached ? ' · 같은 문의의 이전 결과' : ''}
+            </summary>
+            <div className="trace">
+              {result.trace.map((t, i) => (
+                <div key={i} className={'step ' + t.type}>
+                  {t.type === 'tool' ? (
+                    <details>
+                      <summary><code>{t.name}</code> <span className="note">{shortInput(t.input)}</span></summary>
+                      <pre>{JSON.stringify(t.output, null, 2)}</pre>
+                    </details>
+                  ) : t.type === 'guard' || t.type === 'attention' ? (
+                    <span style={{ color: 'var(--red)' }}>{t.text}</span>
+                  ) : (
+                    <span className="note">{t.text}</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </details>
         </>
       )}
     </div>

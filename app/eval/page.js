@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import TopBar from '../TopBar';
 
 const pct = (a, b) => (b ? `${Math.round((a / b) * 1000) / 10}%` : '-');
 const sec = (ms) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)}초` : `${ms}ms`);
@@ -79,16 +80,10 @@ export default function EvalPage() {
 
   return (
     <>
-      <div className="topbar">
-        <h1>테스트 결과</h1>
-        <span className="sub">기대 정답을 붙인 문의로 분류·원인 판단 정확도를 확인해요</span>
-        <span className="spacer" />
-        <nav>
-          <a href="/">문의 처리</a>
-          <a href="/eval">테스트 결과</a>
-        </nav>
-      </div>
+      <TopBar active="eval" />
       <div className="wrap">
+        <h2 style={{ fontSize: 22, margin: '4px 0 6px', letterSpacing: '-0.02em' }}>테스트 결과</h2>
+        <p className="note" style={{ margin: '0 0 16px' }}>기대 정답을 붙인 문의로 분류·원인 판단 정확도를 확인해요.</p>
         <div className="note" style={{ marginBottom: 12 }}>
           · <b>기본 세트 53건</b>: 처음 설계할 때 만든 문의 50건 + 사수 피드백으로 추가한 수령 완료·기한 만료 3건<br />
           · <b>표현 바꾼 세트 20건</b>: 규칙 처리기를 다 만든 뒤에 같은 유저 상태로 문장만 바꿔 쓴 문의 (줄임말, 다른 단어, 오타)<br />
